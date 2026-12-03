@@ -6,6 +6,7 @@ var svg = d3.select("#my_data")
   .append("svg")
     .attr("width", width + margin.left + margin.right)
     .attr("height", height + margin.top + margin.bottom)
+    .attr("viewBox", "0 0 " + (width + margin.left + margin.right) + " " + (height + margin.top + margin.bottom))
   .append("g")
     .attr("transform",
           "translate(" + margin.left + "," + margin.top + ")");
@@ -52,7 +53,7 @@ d3.csv("../csv/ac.csv", function(data) {
         .datum(data)
         .attr("d", d3.line()
           .x(function(d) { return x(+d.time) })
-          .y(function(d) { return y(+d.p) })
+          .y(function(d) { return y(+d.Ventes) })
         )
         .attr("stroke", "black")
         .style("stroke-width", 4)

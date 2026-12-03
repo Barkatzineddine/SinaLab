@@ -1,0 +1,14 @@
+node_modules/
+.env
+# Files uploaded at runtime (results, CVs, photos, publications) never belong in git.
+uploads/
+results/*
+!results/.gitkeep
+recrutements/cv/*
+!recrutements/cv/.gitkeep
+recrutements/ldm/*
+!recrutements/ldm/.gitkeep
+users/*
+!users/.gitkeep
+publications/*
+!publications/default.jpg

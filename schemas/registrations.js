@@ -1,29 +1,12 @@
 const Joi = require('joi');
 
 const schema = Joi.object({
-    username: Joi.string()
-        .alphanum()
-        .min(3)
-        .max(30)
-        .required(),
+    username: Joi.string().alphanum().min(3).max(30).required(),
+    email: Joi.string().email({ minDomainSegments: 2, tlds: { allow: false } }).max(254).required(),
+    phone: Joi.number().integer().min(0).max(999999999999999).required(),
+    password: Joi.string().min(8).max(128).required(),
+    type: Joi.string().valid("Admin", "Patient", "Medecin").required(),
+    medecin: Joi.string().alphanum().min(3).max(30).allow(''),
+});
 
-    medecin: Joi.string()
-        .alphanum()
-        .min(3)
-        .max(30)
-        ,
-
-    password: Joi.string(),
-       
-
-    
-    phone:Joi.number().integer(),
-    
-    
-    type:Joi.string(),
-
-    email: Joi.string()
-        .email({ minDomainSegments: 2, tlds: { allow: ['com', 'net','dz'] } })
-})
 module.exports.registrations = schema;
-    

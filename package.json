@@ -1,32 +1,39 @@
 {
-  "name": "projet",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "name": "sinalab",
+  "version": "2.0.0",
+  "description": "SinaLab back office: staff and patient area for a medical analysis laboratory (Express, EJS, MongoDB).",
+  "main": "app.js",
+  "private": true,
+  "engines": {
+    "node": ">=22"
   },
-  "author": "",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env app.js",
+    "dev": "node --watch --env-file-if-exists=.env app.js",
+    "test": "node --test --test-concurrency=1 \"test/*.test.js\""
+  },
+  "author": "Mohamed Zineddine Barkat",
   "license": "ISC",
   "dependencies": {
     "connect-flash": "^0.1.1",
-    "cookie-parser": "^1.4.6",
-    "cors": "^2.8.5",
-    "ejs": "^3.1.9",
+    "connect-mongo": "^6.0.0",
+    "cors": "^2.8.6",
+    "ejs": "^3.1.10",
     "ejs-mate": "^4.0.0",
-    "express": "^4.18.2",
-    "express-fileupload": "^1.4.0",
-    "express-session": "^1.17.3",
-    "joi": "^17.9.1",
+    "express": "^5.3.0",
+    "express-fileupload": "^1.6.0",
+    "express-rate-limit": "^8.7.5",
+    "express-session": "^1.19.0",
+    "helmet": "^8.3.0",
+    "joi": "^18.3.2",
     "method-override": "^3.0.0",
-    "moment": "^2.29.4",
-    "mongoose": "^7.0.3",
-    "nodemon": "^2.0.22",
-    "passport": "^0.6.0",
+    "mongoose": "^9.13.2",
+    "passport": "^0.7.0",
     "passport-local": "^1.0.0",
-    "passport-local-mongoose": "^8.0.0",
-    "path": "^0.12.7",
-    "request": "^2.88.2",
-    "socket.io": "^4.6.1"
+    "passport-local-mongoose": "^9.2.1"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^10.4.0",
+    "supertest": "^7.3.2"
   }
 }
