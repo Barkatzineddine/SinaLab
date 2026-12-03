@@ -1,149 +1,65 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/css/stats.css" />
-    <title>SinaLab</title>
-</head>
-<body>
-    <%- include('partials/nav.ejs') %>
-
-  <div class="section-states">
-    <div class="type-state">
-        <%if(type === "one"){%>
-            <form action="/stats" method="POST">
-        
-                <label for="type" class="chouse-stat">Chouse a stat</label>
-                <select id="type" name="type" >
-                    <option value="one">one</option>
-                    <option value="two">two</option>
-                    <option value="three">three</option>
-                    
-                </select>
-            
-                <button>switch</button>
-            
-               </form> 
-        
-            <form action="/stats/ab" method="POST" enctype="multipart/form-data">
-                <label for="csv class="chouse-stat"">Chouse a stat</label>
-                <input id="csv" type="file" name="csv">
-                <button>apply</button>
-        
-            </form>
-        
-        
-        <script src="/d3.v7.min.js"></script>
-        <div id="my_data"></div>
-        
-    </div>
-    <script src="/js/ab.js"></script>
-    <link rel="stylesheet" href="/css/ab.css">
-    <%}else if(type === "two"){%>
-    
-        <form action="/stats" method="POST">
-    
-            <label for="type">Chouse a stat</label>
-            <select id="type" name="type" >
-                
-                <option value="two">two</option>
-                <option value="one">one</option>
-                <option value="three">three</option>
-                
-            </select>
-        
-            <button>switch</button>
-        
-           </form> 
-    
-        <form action="/stats/ac" method="POST" enctype="multipart/form-data">
-            <label for="csv">Chouse a stat</label>
-            <input id="csv" type="file" name="csv">
-            <button>apply</button>
-    
-        </form>
-    
-        <script src="/d3.v4.js"></script>
-    
-    <select id="Button"></select>
-    
-    <div id="my_data"></div>
-    
-    <script src="/d3-scale-chromatic.v1.min.js"></script>
-    
-    <script src="/js/ac.js"></script>
-    <link rel="stylesheet" href="/css/ac.css">
-    
-        <%}else if(type === "three"){%>
-    
-            <form action="/stats" method="POST">
-    
-                <label for="type">Chouse a stat</label>
-                <select id="type" name="type" >
-    
-                    <option value="three">three</option>
-                    <option value="two">two</option>
-                    <option value="one">one</option>
-                    
-                    
-                </select>
-            
-                <button>switch</button>
-            
-               </form> 
-    
-            <form action="/stats/as" method="POST" enctype="multipart/form-data">
-                <label for="csv">Chouse a stat</label>
-                <input id="csv" type="file" name="csv">
-                <button>apply</button>
-        
-            </form>
-    
-            <script src="/d3.v4.js"></script>
-    
-    
-            <div id="my_data"></div>
-            
-            <script src="/js/as.js"></script>
-            <link rel="stylesheet" href="/css/as.css">
-                
-    
-    
-            <%}else{%>
-    
-                <form action="/stats" method="POST">
-    
-                    <label for="type">Chouse a stat</label>
-                    <select id="type" name="type" >
-                        
-                       
-                        <option value="one">one</option>
-                        <option value="two">two</option> 
-                        <option value="three">three</option>
-                        
-                        
-                        
-                    </select>
-                
-                    <button>switch</button>
-                
-                   </form>
-    
-                <form action="/stats/ab" method="POST" enctype="multipart/form-data">
-                    <label for="csv">Chouse a stat</label>
-                    <input id="csv" type="file" name="csv">
-                    <button>apply</button>
-            
-                </form>
-                <script src="/d3.v7.min.js"></script>
-                <div id="my_data"></div>
-    
-                <script src="/js/ab.js"></script>
-                <link rel="stylesheet" href="/css/ab.css">
-                <%}%>
-        
+<% layout('layouts/app') -%>
+<% block('title', 'Statistiques') -%>
+<% block('css', '<link rel="stylesheet" href="/css/stats.css">') -%>
+<% block('scripts', '<script src="/d3.v7.min.js" defer></script><script src="/js/stats-charts.js" defer></script>') -%>
+<%# Locals: type ('one' | 'two' | 'three'), chart = { key, csvUrl, uploadUrl, columns } %>
+<%
+  const CHARTS = {
+    one: { tab: 'Âge et sexe', title: 'Répartition des patients par âge et sexe', icon: 'bx-male-female',
+      text: 'Part des patients accueillis dans chaque tranche d’âge, hommes à gauche et femmes à droite. Les valeurs sont des proportions de l’ensemble des patients.',
+      columns: 'ages (tranche, ex. 18-25), male et female (proportions entre 0 et 1)' },
+    two: { tab: 'Réactifs', title: 'Consommation et stock de réactifs par mois', icon: 'bx-test-tube',
+      text: 'Évolution mensuelle des réactifs consommés (ventes) et du stock disponible, pour anticiper les commandes.',
+      columns: 'time (mois, de 1 à 12), Ventes et Stock (quantités)' },
+    three: { tab: 'Fréquentation', title: 'Patients accueillis par jour', icon: 'bx-line-chart',
+      text: 'Nombre de patients accueillis chaque jour au laboratoire. Survolez la courbe pour lire la valeur d’une journée.',
+      columns: 'date (AAAA-MM-JJ) et value (nombre de patients)' },
+  };
+  const current = CHARTS[type];
+%>
+<header class="page-header">
+  <div class="page-header__text">
+    <h1>Statistiques</h1>
+    <p>Indicateurs d’activité du laboratoire, calculés à partir de fichiers CSV que vous pouvez mettre à jour.</p>
   </div>
-</body>
-</html>
+</header>
+
+<nav class="tabs" aria-label="Choisir un graphique">
+  <% for (const [key, c] of Object.entries(CHARTS)) { %>
+    <a class="tab" href="/stats?type=<%= key %>"<% if (key === type) { %> aria-current="page"<% } %>><i class="bx <%= c.icon %>" aria-hidden="true"></i><%= c.tab %></a>
+  <% } %>
+</nav>
+
+<div class="grid grid--main-aside">
+  <section class="card" aria-labelledby="chart-title">
+    <div class="card__header">
+      <div>
+        <h2 id="chart-title"><%= current.title %></h2>
+        <p id="chart-desc"><%= current.text %></p>
+      </div>
+    </div>
+    <div class="card__body">
+      <figure class="chart" id="chart" data-chart="<%= type %>" data-csv="<%= chart.csvUrl %>" aria-labelledby="chart-title" aria-describedby="chart-desc">
+        <p class="chart__status" data-chart-status>Chargement du graphique…</p>
+      </figure>
+      <details class="chart-data" hidden>
+        <summary>Afficher les données du graphique</summary>
+        <div class="table-wrap chart-data__table"></div>
+      </details>
+    </div>
+  </section>
+
+  <aside class="card">
+    <div class="card__header"><div><h2>Mettre à jour les données</h2><p>Remplace le fichier utilisé par ce graphique.</p></div></div>
+    <form action="<%= chart.uploadUrl %>" method="POST" enctype="multipart/form-data" class="card__body form">
+      <div class="field">
+        <label for="csv">Fichier CSV</label>
+        <input id="csv" name="csv" type="file" accept=".csv,text/csv" required aria-describedby="csv-hint">
+        <span class="hint" id="csv-hint">Première ligne : <code><%= chart.columns.join(',') %></code>. Colonnes attendues : <%= current.columns %>.</span>
+      </div>
+      <button type="submit" class="btn btn--primary"><i class="bx bx-import" aria-hidden="true"></i>Importer</button>
+      <a class="btn btn--secondary" href="<%= chart.csvUrl %>" download><i class="bx bx-download" aria-hidden="true"></i>Télécharger le fichier actuel</a>
+      <p class="hint">L’ancien fichier est conservé en sauvegarde sur le serveur.</p>
+    </form>
+  </aside>
+</div>

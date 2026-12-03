@@ -1,191 +1,61 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/css/chatList.css">
-    <title>SinaLab</title>
-</head>
-<body>
-    <%- include('partials/nav.ejs') %>
-    
-    <section class="ChatList-section">
-        <div class="chat-list-part-1">
-            <div>
-              <h2>Chatbox</h2>
-              <input placeholder="search" type="text" class="search-admin-doc">
-            </div>
-            
-        </div>
+<% layout('layouts/app') -%>
+<% block('title', 'Messagerie') -%>
+<%# Locals: admins, medecins, patients (User documents: username, type, photo),
+    unread ({ senderId: count }). Lists are already filtered by role in routes/chat.js. %>
+<%
+  const groups = user.type === 'Admin'
+    ? [{ title: 'Médecins', people: medecins }, { title: 'Patients', people: patients }, { title: 'Administrateurs', people: admins }]
+    : user.type === 'Medecin'
+      ? [{ title: 'Mes patients', people: patients }, { title: 'Laboratoire', people: admins }]
+      : [{ title: 'Mes médecins', people: medecins }, { title: 'Laboratoire', people: admins }];
+  const total = groups.reduce((n, g) => n + g.people.length, 0);
+  const unreadTotal = Object.values(unread).reduce((n, v) => n + v, 0);
+%>
+<header class="page-header">
+  <div class="page-header__text">
+    <h1>Messagerie</h1>
+    <p><%= unreadTotal ? unreadTotal + ' message' + (unreadTotal > 1 ? 's' : '') + ' non lu' + (unreadTotal > 1 ? 's' : '') + '.' : 'Aucun message non lu.' %> Choisissez un contact pour ouvrir la conversation.</p>
+  </div>
+</header>
 
-        
-
-   
-
- <%if(theUser.type==="Patient"){%>
-
-    <div class="chat-list-part-2">
-        <div class="admin-list-con">
-            <h2>Admin Lists</h2>
-        <div class="admin-list">
-        
-    <% for (let admin of admins){ %>
-        <article>
-            <div>
-                <img alt="" src="<%=admin.photo%>">
-                <h3><%=admin.username%></h3>
-            </div>
-           
-           
-           <form action="/chatList/<%=theUser._id%>/<%=admin._id%>" method="GET">
-            <button><i class='bx bx-send' style='color:#740606;transform: rotate(-30deg);'  ></i></button>
-           </form>
-           
-        </article>
-    
-        <% } %>
-
-        </div>
-            </div>
-
-        <hr>
-        <div class="doctor-list-con">
-        <h2>medecins</h2>
-
-        <div class="admin-list">
-        <% for (let medecin of medecins){ %>
-            <article>
-                <div>
-                    <img alt="" src="<%=medecin.photo%>">
-                    <h3><%=medecin.username%></h3>
-                </div>
-               
-               
-               <form action="/chatList/<%=theUser._id%>/<%=medecin._id%>" method="GET">
-                <button><i class='bx bx-send' style='color:#740606;transform: rotate(-30deg);'  ></i></button>
-               </form>
-               
-            </article>
-            <hr>
-        
-        
-            <% }%>
-        </div>
-        </div>
+<% if (!total) { %>
+  <div class="card">
+    <%- include('partials/empty-state', { icon: 'bx-chat', title: 'Aucun contact pour le moment', text: user.type === 'Patient' ? 'Vous pourrez écrire au laboratoire et à vos médecins dès qu’ils seront associés à votre compte.' : 'Les contacts disponibles apparaîtront ici.' }) %>
+  </div>
+<% } else { %>
+  <div class="toolbar">
+    <div class="search-form" role="search">
+      <div class="search-form__field field">
+        <label for="contact-filter" class="sr-only">Rechercher un contact</label>
+        <i class="bx bx-search" aria-hidden="true"></i>
+        <input id="contact-filter" type="search" placeholder="Rechercher un contact…" autocomplete="off" data-filter=".contact-item" data-filter-empty="no-contact">
+      </div>
     </div>
-            
-            <%}else if(theUser.type==="Medecin"){%>
+  </div>
+  <p id="no-contact" class="muted" hidden>Aucun contact ne correspond à votre recherche.</p>
 
-                <div class="chat-list-part-2">
-                    <div class="admin-list-con">
-                        <h2>Docteurs Lists</h2>
-                    <div class="admin-list">
-                    
-                <% for (let admin of admins){ %>
-                <article>
-                <div>
-                    <img alt="" src="../homeperson.svg">
-                       <h3><%=admin.username%></h3>
-                    
-                    </div>
-                       <form action="/chatList/<%=theUser._id%>/<%=admin._id%>" method="GET">
-                        <button><i class='bx bx-send' style='color:#740606;transform: rotate(-30deg);' ></i></button>
-                       </form>
-                      
-                    </article>
-                
-                
-                    <% } %>
-            
-                    </div>
-                        </div>
-            
-                    <hr>
-                    <div class="doctor-list-con">
-                    <h2>patients</h2>
-                    <div class="admin-list">
-                    <% for (let pat of patients){ %>
-                        <article>
-                        <div> 
-                            <img alt="" src="../homeperson.svg">
-                           <h3><%=pat.username%></h3>
-                           
-                        </div>
-                           <form action="/chatList/<%=theUser._id%>/<%=pat._id%>" method="GET">
-                            <button><i class='bx bx-send' style='color:#740606;transform: rotate(-30deg);'  ></i></button>
-                           </form>
-                        </article>
-                        
-                        <hr>
-                    
-                    
-                        <% }%>
-                    </div>
-                    </div>
-                </div>
-                        
-            
-                  
-
-                <%}else if(theUser.type==="Admin"){%>
-
-                    <div class="chat-list-part-2">
-                        <div class="admin-list-con">
-                            <h2>Patients</h2>
-                        <div class="admin-list">
-                        
-                    <% for (let pat of patients){ %>
-                        <article>
-                    <div>
-                        <img alt="" src="<%=pat.photo%>">
-                           <h3><%=pat.username%></h3>
-                        </div>
-                           
-                           <form action="/chatList/<%=theUser._id%>/<%=pat._id%>" method="GET">
-                            <button><i class='bx bx-send' style='color:#740606;transform: rotate(-30deg);' ></i></button>
-                           </form>
-                          
-                        </article>
-                    
-                    
-                        <% } %>
-                
-                        </div>
-                            </div>
-                
-                        <hr style="background: #740606;">
-                        <div class="doctor-list-con">
-                        <h2>medecins</h2>
-                        <div class="admin-list">
-                        <% for (let med of medecins){ %>
-                            <article>
-                            <div> 
-                                <img alt="" src="<%=med.photo%>">
-                               <h3><%=med.username%></h3>
-                            </div>
-                               <form action="/chatList/<%=theUser._id%>/<%=med._id%>" method="GET">
-                                <button><i class='bx bx-send' style='color:#740606;transform: rotate(-30deg);'  ></i></button>
-                               </form>
-                            </article>
-                            
-                            <hr>
-                        
-                        
-                            <% }%>
-                        </div>
-                        </div>
-                    </div>
-                            
-
-                    <%}%>
-
-      
-          
-        
-  
+  <% for (const group of groups) { %>
+    <section class="section" aria-labelledby="group-<%= group.title.replace(/\W+/g, '') %>">
+      <h2 class="section-title" id="group-<%= group.title.replace(/\W+/g, '') %>"><%= group.title %> <span class="count-badge"><%= group.people.length %></span></h2>
+      <% if (!group.people.length) { %>
+        <p class="muted small">Aucun contact dans cette catégorie.</p>
+      <% } else { %>
+        <ul class="contact-list">
+          <% for (const p of group.people) { const n = unread[String(p._id)] || 0; %>
+            <li class="contact-item">
+              <a class="contact" href="/chatList/<%= user._id %>/<%= p._id %>">
+                <%- include('partials/avatar', { person: p }) %>
+                <span class="person__text">
+                  <span class="person__name"><%= p.username %></span>
+                  <span class="cell-sub"><%= LABELS.role[p.type] || p.type %></span>
+                </span>
+                <% if (n) { %><span class="count-badge" title="<%= n %> message<%= n > 1 ? 's' : '' %> non lu<%= n > 1 ? 's' : '' %>"><%= n %><span class="sr-only"> message<%= n > 1 ? 's' : '' %> non lu<%= n > 1 ? 's' : '' %></span></span><% } %>
+                <i class="bx bx-chevron-right" aria-hidden="true"></i>
+              </a>
+            </li>
+          <% } %>
+        </ul>
+      <% } %>
     </section>
-
-    <script src="/js/chatList.js"></script>
-</body>
-</html>
+  <% } %>
+<% } %>

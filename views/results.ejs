@@ -1,40 +1,47 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/css/patient.css" />
-    <link rel="stylesheet" href="/css/medecin.css" />
-    <title>sinalab</title>
-</head>
-<body>
-    <%- include('partials/nav.ejs') %>
-    <div class="patiet-list-con-section">
-        <p style="text-align: center; color: green; font-size: 13px; z-index: 1111; position: absolute;top: 10px; left: 40%;"><%=success%></p>
-        <p style="text-align: center; color: red; font-size: 13px; z-index: 1111; position: absolute;top: 10px; left: 40%;"><%=error%></p>
-    <div class="medecin-con-info">
-        <h1>welcome to results</h1>
-    </div>
-    <div class="section-con-result">
-    <% for (let result of patient.results){ %>
-    <div class="article-con-result"> 
-        <a href="/results/<%=result._id%>"> <%=result.name%> </a> 
-       <div>
-        <form action="/results/<%=result._id%>" method="POST">
-            <button><img alt="" src="/icons8-download.png"></button>
-        </form> 
+<% layout('layouts/app') -%>
+<% block('title', 'Mes résultats') -%>
+<%# Locals: patient, results, pagination, q %>
+<header class="page-header">
+  <div class="page-header__text">
+    <h1>Mes résultats d’analyses</h1>
+    <p><%= pagination.total %> résultat<%= pagination.total > 1 ? 's' : '' %> disponible<%= pagination.total > 1 ? 's' : '' %>. Vos médecins y ont également accès.</p>
+  </div>
+</header>
 
-        <form action="/results/<%=result._id%>?_method=DELETE" method="POST">
-            <button><img alt="" src="/icons8trash.svg"></button>
-        </form> 
-       </div>
-    </div>
+<% if (pagination.total > 0 || q) { %>
+  <div class="toolbar"><%- include('partials/search', { placeholder: 'Rechercher une analyse…' }) %></div>
+<% } %>
 
-
+<% if (!results.length) { %>
+  <div class="card">
+    <% if (q) { %>
+      <%- include('partials/empty-state', { icon: 'bx-search', title: 'Aucun résultat trouvé', text: 'Aucune analyse ne correspond à « ' + q + ' ».' }) %>
+    <% } else { %>
+      <%- include('partials/empty-state', { icon: 'bx-file', title: 'Pas encore de résultat', text: 'Vos résultats apparaîtront ici dès que le laboratoire les aura validés.' }) %>
     <% } %>
-</div>
-    </div>
-    
-</body>
-</html>
+  </div>
+<% } else { %>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th scope="col">Analyse</th><th scope="col">Disponible depuis le</th><th scope="col" class="col-actions"><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody>
+        <% for (const result of results) { %>
+          <tr>
+            <td class="cell-main"><div class="person"><span class="file-icon" aria-hidden="true"><i class="bx bx-file"></i></span><span class="person__name"><%= result.name %></span></div></td>
+            <td data-label="Disponible depuis le" class="nowrap"><%= formatDay(result.createdAt) || '—' %></td>
+            <td class="col-actions">
+              <div class="actions">
+                <a class="btn btn--ghost btn--sm" href="/results/<%= result._id %>" target="_blank" rel="noopener" aria-label="Voir <%= result.name %>"><i class="bx bx-show" aria-hidden="true"></i>Voir</a>
+                <a class="btn btn--secondary btn--sm" href="/results/<%= result._id %>/download" aria-label="Télécharger <%= result.name %>"><i class="bx bx-download" aria-hidden="true"></i>Télécharger</a>
+                <form action="/results/<%= result._id %>?_method=DELETE" method="POST" data-confirm="Supprimer « <%= result.name %> » de votre espace ? Pensez à le télécharger avant : il ne sera plus disponible en ligne." data-confirm-action="Supprimer">
+                  <button type="submit" class="btn-icon btn-icon--danger" aria-label="Supprimer <%= result.name %>" title="Supprimer"><i class="bx bx-trash" aria-hidden="true"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+  <%- include('partials/pagination') %>
+<% } %>

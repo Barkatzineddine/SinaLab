@@ -1,32 +1,15 @@
-
-const mongoose = require("mongoose");
-const Schema = mongoose.Schema;
+const mongoose = require('mongoose');
+const { Schema } = mongoose;
 
 const messageSchema = new Schema({
-    
-   content:{
-        type:String
-    },
-   
-    owner:{
-        type:Schema.Types.ObjectId,
-        ref:"User"
+    content: { type: String, required: true, trim: true, maxlength: 2000 },
+    owner: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    to: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    readAt: { type: Date, default: null },
+}, { timestamps: true });
 
-     },
-     to:{
-        type:Schema.Types.ObjectId,
-        ref:"User"
-     },
+// One conversation in date order, and the unread counters.
+messageSchema.index({ owner: 1, to: 1, createdAt: -1 });
+messageSchema.index({ to: 1, readAt: 1 });
 
-     date:{
-        type:Date,
-        default: Date.now
-    }},
-     {  
-        timestamps:true
-     }
-    
-)
-
-
-module.exports = mongoose.model("Message",messageSchema);
+module.exports = mongoose.model('Message', messageSchema);

@@ -1,0 +1,9 @@
+<%# Locals: icon (boxicons class), title, text (optional), action ({ href, label, icon }, optional). %>
+<div class="empty-state">
+  <span class="empty-state__icon" aria-hidden="true"><i class="bx <%= icon %>"></i></span>
+  <h2><%= title %></h2>
+  <% if (typeof text !== 'undefined' && text) { %><p><%= text %></p><% } %>
+  <% if (typeof action !== 'undefined' && action) { %>
+    <a class="btn btn--primary" href="<%= action.href %>"><% if (action.icon) { %><i class="bx <%= action.icon %>" aria-hidden="true"></i><% } %><%= action.label %></a>
+  <% } %>
+</div>

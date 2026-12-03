@@ -1,39 +1,12 @@
-const { number } = require("joi");
-const mongoose = require("mongoose");
-const Schema = mongoose.Schema;
-const passportLocalMongoose = require("passport-local-mongoose").default
+const mongoose = require('mongoose');
+const { profileFields } = require('./_profile');
 
+const patientSchema = new mongoose.Schema({
+    ...profileFields,
+    medecins: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Medecin', index: true }],
+}, { timestamps: true });
 
-const patientSchema = new Schema({
-    
-    
-     results:[{
-        type:Schema.Types.ObjectId,
-        ref:"Result"
+// Result.owner is the single source of truth for a patient's results.
+patientSchema.virtual('results', { ref: 'Result', localField: '_id', foreignField: 'owner' });
 
-     }],
-     email:{
-        type:String,
-        unique:true,
-        required:true
-    },
-    medecins:[{
-        type:Schema.Types.ObjectId,
-        ref:"Medecin"
-    }],
-
-    phone:{
-        type:Number,
-        unique:true
-    
-    },
-    photo:{
-        type:String,
-        default:"/homeperson.svg"
-    }
-    
-})
-
-patientSchema.plugin(passportLocalMongoose);
-module.exports = mongoose.model("Patient",patientSchema);
-
+module.exports = mongoose.model('Patient', patientSchema);

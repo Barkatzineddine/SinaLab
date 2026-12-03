@@ -1,0 +1,15 @@
+<%# Locals: pagination = { page, pages, total }, label (plural noun, optional) and the pageLink(n)
+    helper from res.locals (keeps ?q= and ?status=). Hidden when everything fits on one page. %>
+<% if (typeof pagination !== 'undefined' && pagination && pagination.pages > 1) { %>
+<nav class="pagination" aria-label="Pagination">
+  <span>Page <%= pagination.page %> sur <%= pagination.pages %> (<%= pagination.total %> au total)</span>
+  <span class="pagination__links">
+    <% if (pagination.page > 1) { %>
+      <a class="btn btn--secondary btn--sm" href="<%= pageLink(pagination.page - 1) %>" rel="prev"><i class="bx bx-chevron-left" aria-hidden="true"></i>Précédent</a>
+    <% } %>
+    <% if (pagination.page < pagination.pages) { %>
+      <a class="btn btn--secondary btn--sm" href="<%= pageLink(pagination.page + 1) %>" rel="next">Suivant<i class="bx bx-chevron-right" aria-hidden="true"></i></a>
+    <% } %>
+  </span>
+</nav>
+<% } %>

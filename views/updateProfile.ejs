@@ -1,84 +1,79 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="/css/setting.css" />
-    <title>SinaLab</title>
-  </head>
-  <body>
-    <%- include('partials/nav.ejs') %>
-    
-    <section class="setting-section">
-      <p style="text-align: center; color: green; font-size: 13px; z-index: 11111; position: absolute;top: 10px; left: 45%;"><%=success%></p>
-    <p style="text-align: center; color: red; font-size: 13px; z-index: 11111; position: absolute;top: 10px; left: 45%;"><%=error%></p>
-      <div class="partientlist-section-part1">
-        <div>
-          <h2>Bienvenue , <%=user.username%></h2>
-          <p>
-            Une autre phrase pour souhaiter la bienvenue ou je ne sais quoi mais
-            c’est une phrase
-          </p>
-        </div>
-        <div></div>
-      </div>
-      <div class="setting-part2">
-        <div class="setting-part21">
-          <h3>PARAMETRES</h3>
-          <div class="con-modifier-compte">
-            <i class='bx bx-user' style='color:#000'  ></i>
-            <p class="modifier-compte" >Compte</p>
-            
-          </div>
-          <div>
-            <p class="modifier-password" >
-             <a href="/updateProfile"> modifier Compte</a>
-              
-            </p>
-            <i class='bx bx-chevron-right' style='color:#454545'  ></i>
-          </div>
-          <div>
-            <p class="modifier-password" >
-              <a href="/updatePassword">modifier mot de passe</a>
-              
-            </p>
-            <i class='bx bx-chevron-right' style='color:#454545'  ></i>
-          </div>
-         
-        </div>
-        <div class="setting-part22">
-          <h3>Modifier le profil</h3>
-          <img alt="" src="<%=theUser.photo%>" />
+<% layout('layouts/app') -%>
+<% block('title', 'Mon profil') -%>
+<%# Locals: theUser (profile), medecins (doctors the patient can add), myMedecins (current doctors) %>
+<header class="page-header">
+  <div class="page-header__text">
+    <h1>Paramètres</h1>
+    <p>Gérez vos coordonnées et la sécurité de votre compte.</p>
+  </div>
+</header>
+<%- include('partials/settings-nav') %>
 
-          <form action="/updateProfile" method="POST" enctype="multipart/form-data" class="form-show-info-profile">
-
-            <div class="input">
-              
-              <input id="photo" type="file" name="photo" autofocus>
-            </div>
-         
-          <div class="input-wrapper">
-            <label for="email">email</label>
-            <input id="email" type="email" name="email" value="<%=theUser.email%>" required autofocus/>
+<div class="grid grid--main-aside">
+  <section class="card">
+    <div class="card__header"><div><h2>Mon profil</h2><p>Laissez un champ vide pour conserver la valeur actuelle.</p></div></div>
+    <form action="/updateProfile" method="POST" enctype="multipart/form-data" class="card__body form">
+      <div class="field">
+        <span class="field__label">Photo de profil</span>
+        <div class="person">
+          <%- include('partials/avatar', { person: theUser, size: 'lg' }) %>
+          <div class="field field--grow">
+            <label for="photo" class="sr-only">Nouvelle photo de profil</label>
+            <input id="photo" name="photo" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" aria-describedby="photo-hint">
+            <span class="hint" id="photo-hint">JPG, PNG ou WebP, 10 Mo maximum.</span>
           </div>
-         
-          <div class="input-wrapper">
-            <label for="phone">phone</label>
-            <input id="phone" type="number"  value="<%=theUser.phone%>" name="phone" required autofocus/>
-          </div>
-          <%if(user.type==="Patient"){%>
-          <div class="input-wrapper">
-            <label for="medecin">ajouter un Medecin associee</label>
-            <input id="medecin" type="text"  name="medecin"  autofocus/>
-          </div>
-          <%}%>
-
-          <button class="submit-new-info">update</button>
-        </form>
         </div>
       </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="email">Adresse e-mail</label>
+          <input id="email" name="email" type="email" maxlength="254" autocomplete="email" value="<%= theUser.email %>">
+        </div>
+        <div class="field">
+          <label for="phone">Téléphone</label>
+          <input id="phone" name="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" value="<%= theUser.phone ? formatPhone(theUser.phone) : '' %>" placeholder="0550 12 34 56">
+        </div>
+      </div>
+      <% if (user.type === 'Patient') { %>
+        <div class="field">
+          <label for="medecin">Ajouter un médecin traitant <span class="optional">(facultatif)</span></label>
+          <select id="medecin" name="medecin" aria-describedby="medecin-hint">
+            <option value="">— Aucun ajout —</option>
+            <% for (const m of medecins) { %><option value="<%= m.username %>"><%= m.username %></option><% } %>
+          </select>
+          <span class="hint" id="medecin-hint">Le médecin ajouté pourra consulter vos résultats et vous écrire.</span>
+        </div>
+      <% } %>
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary"><i class="bx bx-save" aria-hidden="true"></i>Enregistrer</button>
+        <a class="btn btn--link" href="/">Annuler</a>
+      </div>
+    </form>
+  </section>
+
+  <aside class="stack">
+    <section class="card card__body profile-card">
+      <%- include('partials/avatar', { person: theUser, size: 'xl' }) %>
+      <h2><%= user.username %></h2>
+      <span class="badge badge--role-<%= user.type %>"><%= LABELS.role[user.type] %></span>
+      <dl class="detail-list">
+        <div><i class="bx bx-envelope" aria-hidden="true"></i><div><dt>E-mail</dt><dd><%= theUser.email %></dd></div></div>
+        <div><i class="bx bx-phone" aria-hidden="true"></i><div><dt>Téléphone</dt><dd><%= theUser.phone ? formatPhone(theUser.phone) : 'Non renseigné' %></dd></div></div>
+      </dl>
     </section>
-    <script src="/js/setting.js"></script>
-  </body>
-</html>
+    <% if (user.type === 'Patient') { %>
+      <section class="card">
+        <div class="card__header"><h2>Mes médecins</h2><span class="count-badge"><%= myMedecins.length %></span></div>
+        <% if (!myMedecins.length) { %>
+          <div class="card__body"><p class="muted small">Aucun médecin associé pour le moment.</p></div>
+        <% } else { %>
+          <ul class="list">
+            <% for (const m of myMedecins) { %>
+              <li class="list__item"><div class="person"><%- include('partials/avatar', { person: m, size: 'sm' }) %><div class="person__text"><span class="person__name"><%= m.username %></span><span class="cell-sub"><%= m.email %></span></div></div></li>
+            <% } %>
+          </ul>
+        <% } %>
+      </section>
+    <% } %>
+  </aside>
+</div>

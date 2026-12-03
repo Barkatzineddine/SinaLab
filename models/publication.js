@@ -1,24 +1,13 @@
-const mongoose = require("mongoose");
-const Schema = mongoose.Schema;
+const mongoose = require('mongoose');
 
-const publiScheme = new Schema({
-    title: {
-        type: String,
-        required: true
-    },
+const publicationSchema = new mongoose.Schema({
+    title: { type: String, required: true, trim: true, maxlength: 200 },
     // File name inside the publications/ folder; the API turns it into a full URL.
-    img: {
-        type: String,
-        default: 'default.jpg'
-    },
-    content: {
-        type: String,
-        required: true
-    },
-    description: {
-        type: String,
-        default: ""
-    }
-});
+    img: { type: String, default: 'default.jpg' },
+    content: { type: String, required: true, maxlength: 20000 },
+    description: { type: String, trim: true, maxlength: 500, default: '' },
+}, { timestamps: true });
 
-module.exports = mongoose.model("Publication", publiScheme);
+publicationSchema.index({ createdAt: -1 });
+
+module.exports = mongoose.model('Publication', publicationSchema);

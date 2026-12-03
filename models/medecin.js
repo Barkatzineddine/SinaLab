@@ -1,36 +1,9 @@
-const mongoose = require("mongoose");
-const Schema = mongoose.Schema;
-const passportLocalMongoose = require("passport-local-mongoose").default
+const mongoose = require('mongoose');
+const { profileFields } = require('./_profile');
 
+const medecinSchema = new mongoose.Schema({ ...profileFields }, { timestamps: true });
 
-const medecinSchema = new Schema({
-    
-    
-     patients:[
-        {
-            type:Schema.Types.ObjectId,
-            ref:"Patient"
-        }
-     ],
+// Patient.medecins is the single source of truth for the doctor-patient link.
+medecinSchema.virtual('patients', { ref: 'Patient', localField: '_id', foreignField: 'medecins' });
 
-     phone:{
-        type:Number,
-        unique:true
-    
-    },
-  
-     email:{
-        type:String,
-        unique:true,
-        required:true
-    },
-    photo:{
-        type:String,
-        default:"/homeperson.svg"
-    }
-    
-})
-
-medecinSchema.plugin(passportLocalMongoose);
-module.exports = mongoose.model("Medecin",medecinSchema);
-
+module.exports = mongoose.model('Medecin', medecinSchema);

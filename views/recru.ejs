@@ -1,48 +1,69 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="/css/recru.css" />
-    <title>SinaLab</title>
-  </head>
-  <body>
-    <%- include('partials/nav.ejs') %>
-    <div class="recru-form-con">
-      <div class="person-info">
-        <img alt="" src="../homeperson.svg" />
-        <h2>nom : <%=recru.name%></h2>
-      </div>
-      <div class="ldm-cv-con">
-        <div class="ldm-con-voir">
-          <h4>Lettre de motivation :</h4>
-
-          <div class="ldm-con-voir-con">
-            <a href="/recrutement/ldm/<%=recru._id%>"
-              >voir la lettre de motivation</a
-            >
-            <form action="/recrutement/ldm/<%=recru._id%>" method="POST">
-              <button>telecharger Ldm</button>
-            </form>
-          </div>
-        </div>
-
-        <div class="cv-con-voir">
-          <h4>CV :</h4>
-          
-          <div class="cv-con-voir-con">
-            <a href="/recrutement/cv/<%=recru._id%>">voir le cv</a>
-            <form action="/recrutement/cv/<%=recru._id%>" method="POST">
-              <button>telecharger CV</button>
-            </form>
-          </div>
-        </div>
-        
-      </div>
-      <form action="/recrutement/<%=recru._id%>?_method=DELETE" method="POST">
-        <button>supprimer de la liste</button>
-      </form>
+<% layout('layouts/app') -%>
+<% block('title', 'Candidature de ' + recru.name) -%>
+<%# Locals: recru (application), statuses %>
+<header class="page-header">
+  <div class="page-header__text">
+    <a class="back-link" href="/recrutement"><i class="bx bx-chevron-left" aria-hidden="true"></i>Candidatures</a>
+    <h1><%= recru.name %></h1>
+    <p>Candidature au poste de <strong><%= recru.poste %></strong><%= recru.createdAt ? ', reçue le ' + formatDay(recru.createdAt) : '' %>.</p>
+  </div>
+  <% if (recru.email) { %>
+    <div class="page-header__actions">
+      <a class="btn btn--primary" href="mailto:<%= recru.email %>?subject=<%= encodeURIComponent('Votre candidature chez SinaLab') %>"><i class="bx bx-envelope" aria-hidden="true"></i>Répondre par e-mail</a>
     </div>
-  </body>
-</html>
+  <% } %>
+</header>
+
+<div class="grid grid--main-aside">
+  <div class="stack">
+    <section class="card">
+      <div class="card__header"><h2>Documents</h2></div>
+      <ul class="list">
+        <% for (const doc of [{ key: 'cv', label: 'Curriculum vitae', file: recru.cvName }, { key: 'ldm', label: 'Lettre de motivation', file: recru.ldmName }]) { %>
+          <li class="list__item">
+            <div class="person">
+              <span class="file-icon" aria-hidden="true"><i class="bx bx-file"></i></span>
+              <div class="person__text"><span class="person__name"><%= doc.label %></span><span class="cell-sub"><%= doc.file || 'Fichier joint' %></span></div>
+            </div>
+            <div class="cluster">
+              <a class="btn btn--ghost btn--sm" href="/recrutement/<%= doc.key %>/<%= recru._id %>" target="_blank" rel="noopener"><i class="bx bx-show" aria-hidden="true"></i>Voir<span class="sr-only"> : <%= doc.label %></span></a>
+              <a class="btn btn--secondary btn--sm" href="/recrutement/<%= doc.key %>/<%= recru._id %>/download"><i class="bx bx-download" aria-hidden="true"></i>Télécharger<span class="sr-only"> : <%= doc.label %></span></a>
+            </div>
+          </li>
+        <% } %>
+      </ul>
+    </section>
+    <section class="card">
+      <div class="card__header"><h2>Candidat</h2></div>
+      <div class="card__body">
+        <dl class="kv">
+          <dt>Nom</dt><dd><%= recru.name %></dd>
+          <dt>E-mail</dt><dd><% if (recru.email) { %><a href="mailto:<%= recru.email %>"><%= recru.email %></a><% } else { %>Non fourni (candidature antérieure à 2026)<% } %></dd>
+          <dt>Poste visé</dt><dd><%= recru.poste %></dd>
+          <dt>Reçue le</dt><dd><%= formatDateTime(recru.createdAt) || '—' %></dd>
+          <% if (recru.updatedAt && String(recru.updatedAt) !== String(recru.createdAt)) { %><dt>Mise à jour</dt><dd><%= formatDateTime(recru.updatedAt) %></dd><% } %>
+        </dl>
+      </div>
+    </section>
+  </div>
+
+  <aside class="stack">
+    <section class="card">
+      <div class="card__header"><h2>Suivi</h2><span class="badge badge--<%= LABELS.tone[recru.status] || 'neutral' %>"><%= LABELS.applicationStatus[recru.status] || recru.status %></span></div>
+      <form action="/recrutement/<%= recru._id %>/status?_method=PATCH" method="POST" class="card__body form">
+        <div class="field">
+          <label for="status">Statut de la candidature</label>
+          <select id="status" name="status">
+            <% for (const s of statuses) { %><option value="<%= s %>" <%= recru.status === s ? 'selected' : '' %>><%= LABELS.applicationStatus[s] || s %></option><% } %>
+          </select>
+        </div>
+        <button type="submit" class="btn btn--primary">Mettre à jour</button>
+      </form>
+    </section>
+    <section class="card card__body">
+      <form action="/recrutement/<%= recru._id %>?_method=DELETE" method="POST" data-confirm="Supprimer la candidature de <%= recru.name %> ainsi que son CV et sa lettre ?" data-confirm-action="Supprimer">
+        <button type="submit" class="btn btn--danger-ghost btn--block"><i class="bx bx-trash" aria-hidden="true"></i>Supprimer la candidature</button>
+      </form>
+    </section>
+  </aside>
+</div>

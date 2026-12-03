@@ -1,0 +1,56 @@
+<% layout('layouts/app') -%>
+<% block('title', 'Journal d’activité') -%>
+<%# Locals: entries (actorName, action, target, ip, createdAt), pagination, q, action, actions, actionLabels %>
+<%
+  const TONES = { login_failed: 'danger', login: 'success', logout: 'neutral' };
+  const toneOf = (a) => TONES[a] || (a.startsWith('delete') ? 'danger' : a.endsWith('status') ? 'warning' : 'info');
+%>
+<header class="page-header">
+  <div class="page-header__text">
+    <h1>Journal d’activité</h1>
+    <p>Actions sensibles des 180 derniers jours : connexions, comptes, résultats, publications et changements de statut.</p>
+  </div>
+</header>
+
+<form method="GET" action="/journal" class="toolbar" role="search">
+  <div class="search-form">
+    <div class="search-form__field field">
+      <label for="q" class="sr-only">Rechercher</label>
+      <i class="bx bx-search" aria-hidden="true"></i>
+      <input id="q" type="search" name="q" value="<%= q %>" maxlength="50" placeholder="Utilisateur, cible ou adresse IP…" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="action" class="sr-only">Type d’action</label>
+      <select id="action" name="action" class="select">
+        <option value="">Toutes les actions</option>
+        <% for (const a of actions) { %><option value="<%= a %>" <%= action === a ? 'selected' : '' %>><%= actionLabels[a] || a %></option><% } %>
+      </select>
+    </div>
+    <button type="submit" class="btn btn--secondary">Filtrer</button>
+    <% if (q || action) { %><a class="btn btn--sm btn--link" href="/journal">Effacer</a><% } %>
+  </div>
+</form>
+
+<% if (!entries.length) { %>
+  <div class="card">
+    <%- include('partials/empty-state', { icon: 'bx-history', title: 'Aucune entrée', text: q || action ? 'Aucune action ne correspond à ces critères.' : 'Les actions sensibles apparaîtront ici.' }) %>
+  </div>
+<% } else { %>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th scope="col">Date</th><th scope="col">Utilisateur</th><th scope="col">Action</th><th scope="col">Cible</th><th scope="col">Adresse IP</th></tr></thead>
+      <tbody>
+        <% for (const e of entries) { %>
+          <tr>
+            <td class="cell-main nowrap"><%= formatDateTime(e.createdAt) %></td>
+            <td data-label="Utilisateur"><%= e.actorName || '—' %></td>
+            <td data-label="Action"><span class="badge badge--<%= toneOf(e.action) %>"><%= actionLabels[e.action] || e.action %></span></td>
+            <td data-label="Cible"><%= e.target || '—' %></td>
+            <td data-label="Adresse IP"><code class="small"><%= e.ip || '—' %></code></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+  <%- include('partials/pagination') %>
+<% } %>

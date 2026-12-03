@@ -1,33 +1,78 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/css/send-result.css" />
-    <title>sinalab</title>
-</head>
-<body>
-    <p><%=success%></p>
-    <p><%=error%></p>
-    <%- include('partials/nav.ejs') %>
-    <div class="send-result-con">
-        <h2>welcome to send result</h2>
-    <form action="/send-result" id="send-result-form" method="POST" enctype="multipart/form-data">
-        <input type="file" id="my-files" name="result">
-        <label for="username">send to</label>
-        <input type="text" id="username" name="username">
-        <label for="title">title</label>
-        <input type="text" id="title" name="title">
-        <button>envoyer</button>
-    </form>
-    </div>
-    <a href="/sign-in">sign in</a>  
-    <a href="/register">register</a>
-    <a href="/logout">Logout</a>
-    
+<% layout('layouts/app') -%>
+<% block('title', 'Envoyer un résultat') -%>
+<%# Locals: patients (username, for the select), results (owner populated), pagination, q.
+    ?patient=<username> pre-selects a patient (link from the patient page). %>
+<% const preselected = typeof query.patient === 'string' ? query.patient : ''; %>
+<header class="page-header">
+  <div class="page-header__text">
+    <h1>Envoyer un résultat</h1>
+    <p>Le patient le retrouve aussitôt dans son espace, ainsi que ses médecins.</p>
+  </div>
+</header>
 
-   
-    
-</body>
-</html>
+<div class="grid grid--aside-main">
+  <section class="card">
+    <div class="card__header"><h2>Nouveau résultat</h2></div>
+    <form action="/send-result" method="POST" enctype="multipart/form-data" class="card__body form">
+      <div class="field">
+        <label for="username">Patient</label>
+        <select id="username" name="username" required>
+          <option value="">Choisir un patient…</option>
+          <% for (const p of patients) { %><option value="<%= p.username %>" <%= p.username === preselected ? 'selected' : '' %>><%= p.username %></option><% } %>
+        </select>
+        <% if (!patients.length) { %><span class="hint">Aucun patient enregistré. <a href="/register">Créer un compte patient</a></span><% } %>
+      </div>
+      <div class="field">
+        <label for="title">Intitulé de l’analyse</label>
+        <input id="title" name="title" type="text" maxlength="200" required placeholder="Bilan lipidique">
+      </div>
+      <div class="field">
+        <label for="result">Fichier du résultat</label>
+        <input id="result" name="result" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required aria-describedby="result-hint">
+        <span class="hint" id="result-hint">PDF, JPG ou PNG, 10 Mo maximum.</span>
+      </div>
+      <button type="submit" class="btn btn--primary btn--block"><i class="bx bx-upload" aria-hidden="true"></i>Envoyer le résultat</button>
+    </form>
+  </section>
+
+  <section>
+    <div class="toolbar">
+      <h2 class="section-title">Résultats envoyés <span class="count-badge"><%= pagination.total %></span></h2>
+      <%- include('partials/search', { placeholder: 'Analyse ou patient…' }) %>
+    </div>
+    <% if (!results.length) { %>
+      <div class="card">
+        <% if (q) { %>
+          <%- include('partials/empty-state', { icon: 'bx-search', title: 'Aucun résultat trouvé', text: 'Aucun résultat ne correspond à « ' + q + ' ».' }) %>
+        <% } else { %>
+          <%- include('partials/empty-state', { icon: 'bx-file', title: 'Aucun résultat envoyé', text: 'Les résultats que vous envoyez apparaîtront ici.' }) %>
+        <% } %>
+      </div>
+    <% } else { %>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th scope="col">Analyse</th><th scope="col">Patient</th><th scope="col">Envoyé le</th><th scope="col" class="col-actions"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody>
+            <% for (const r of results) { %>
+              <tr>
+                <td class="cell-main"><span class="person__name"><%= r.name %></span></td>
+                <td data-label="Patient"><% if (r.owner) { %><a href="/patients/<%= r.owner._id %>"><%= r.owner.username %></a><% } else { %><span class="muted">Compte supprimé</span><% } %></td>
+                <td data-label="Envoyé le" class="nowrap"><%= formatShortDay(r.createdAt) || '—' %></td>
+                <td class="col-actions">
+                  <div class="actions">
+                    <a class="btn-icon btn-icon--brand" href="/results/<%= r._id %>" target="_blank" rel="noopener" aria-label="Voir <%= r.name %>" title="Voir"><i class="bx bx-show" aria-hidden="true"></i></a>
+                    <a class="btn-icon" href="/results/<%= r._id %>/download" aria-label="Télécharger <%= r.name %>" title="Télécharger"><i class="bx bx-download" aria-hidden="true"></i></a>
+                    <form action="/results/<%= r._id %>?_method=DELETE" method="POST" data-confirm="Supprimer le résultat « <%= r.name %> » ? Le fichier sera effacé définitivement." data-confirm-action="Supprimer">
+                      <button type="submit" class="btn-icon btn-icon--danger" aria-label="Supprimer <%= r.name %>" title="Supprimer"><i class="bx bx-trash" aria-hidden="true"></i></button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+      <%- include('partials/pagination') %>
+    <% } %>
+  </section>
+</div>

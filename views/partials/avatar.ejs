@@ -1,0 +1,11 @@
+<%# Avatar of a person: their photo, or their initials when they still have the default picture.
+    Locals: person ({ username | name, photo }), size ('sm' | 'lg' | 'xl', optional). %>
+<%
+  const avName = String(person && (person.username || person.name) || '?').trim();
+  const avWords = avName.split(/[\s._-]+/).filter(Boolean);
+  const avInitials = ((avWords[0] || '?')[0] + (avWords[1] ? avWords[1][0] : '')).toUpperCase();
+  const avTone = [...avName].reduce((n, c) => n + c.charCodeAt(0), 0) % 5;
+  const avSize = typeof size !== 'undefined' && size ? ' avatar--' + size : '';
+  const avPhoto = person && person.photo && person.photo !== '/homeperson.svg' ? person.photo : '';
+%>
+<% if (avPhoto) { %><img class="avatar<%= avSize %>" src="<%= avPhoto %>" alt="" loading="lazy"><% } else { %><span class="avatar<%= avSize %><%= avTone ? ' avatar--tone-' + avTone : '' %>" aria-hidden="true"><%= avInitials %></span><% } %>

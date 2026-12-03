@@ -12,3 +12,7 @@ users/*
 !users/.gitkeep
 publications/*
 !publications/default.jpg
+# Demo data manifest (scripts/seed.js) and statistics backups.
+scripts/.seed-manifest.json
+stats-data/*.bak
+stats-data/*.upload

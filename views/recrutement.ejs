@@ -1,115 +1,65 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link
-      href="https://unpkg.com/boxicons@2.0.7/css/boxicons.min.css"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="/css/patientlist.css" />
-    <link rel="stylesheet" href="/css/demanderec.css" />
-    <title>SinaLab</title>
-</head>
-<body>
-    
-    <%- include('partials/nav.ejs') %>
-    <section class="partientlist-section">
-        <p style="text-align: center; color: green; font-size: 13px; z-index: 1111; position: absolute;top: 10px; left: 40%;"><%=success%></p>
-    <p style="text-align: center; color: red; font-size: 13px; z-index: 1111; position: absolute;top: 10px; left: 40%;"><%=error%></p>
-        <div class="partientlist-section-part1">
-    <div>
-    <h2>Bienvenu  ,<%=user.type%> - <%=user.username%></h2>
-    <p>
-        Une autre phrase pour souhaiter la bienvenue ou je ne sais quoi mais
-        c’est une phrase
-      </p>
-    </div>
-    </div>
-    <div class="demanderec-section-part2">
-        <h2>Demandes de recrutement</h2>
-    </div>
-    <div class="demanderec-section-part3">
-    <% for (let recru of recrutements){ %>
-    <div  class="recbox"> 
+<% layout('layouts/app') -%>
+<% block('title', 'Candidatures') -%>
+<%# Locals: recrutements, pagination, q, status, statuses %>
+<header class="page-header">
+  <div class="page-header__text">
+    <h1>Candidatures</h1>
+    <p>Candidatures spontanées reçues depuis la page Recrutement du site public.</p>
+  </div>
+</header>
 
-        <div class="recbox-part1">
-            <h3><%=recru.profession%></h3>
-            <form action="/recrutement/<%=recru._id%>?_method=DELETE" method="POST">
-                <button><img alt="" src="roundsupp.svg"></button>
-            </form> 
-           
-        </div>
-        <div class="recbox-part2">
-            <h4> <%=recru.name%> </h4>
-            <p>Veuillez inspecter le cv et la lettre de motivation délivrés suite à l’annonce de recrutement
-            </p>
-        </div>
-
-        
-        
-        <div class="recbox-part3">
-            <div class="select-menu">
-                <div class="select-btn">
-                    <span class="sBtn-text">CV</span>
-                    <i class="bx bx-chevron-down"></i>
-                </div>
-                <ul class="options">
-                    <li class="option">
-                      
-                        <span class="option-text"><form action="/recrutement/cv/<%=recru._id%>" method="POST">
-                            <button>telecharger</button>
-                        </form> </span>
-                    </li>
-                    <li class="option">
-                        <span class="option-text">
-                            <a href="/recrutement/cv/<%=recru._id%>"
-                                >view</a></span>
-                    </li>
-                </ul>
-            <!-- <form action="/recrutement/cv/<%=recru._id%>" method="POST">
-                <button><i class='bx bx-download' style='color: #fff;'  ></i></button>
-                <p>CV</p>
-                <a href="/recrutement/cv/<%=recru._id%>"
-                    ><i class='bx bx-show' style='color: #fff;' ></i></a>
-            </form> 
-            <form action="/recrutement/ldm/<%=recru._id%>" method="POST">
-                <button><i class='bx bx-download' style='color:#fff'  ></i></button>
-                <p>LM</p>
-                <a href="/recrutement/ldm/<%=recru._id%>"
-                    ><i class='bx bx-show' style='color: #fff;' ></i></a>
-            </form>  -->
-            
-       
-        </div>
-        <div class="select-menu-2">
-            <div class="select-btn-2">
-                <span class="sBtn-text">LDM</span>
-                <i class="bx bx-chevron-down"></i>
-            </div>
-            <ul class="options">
-                <li class="option">
-                    <span class="option-text"><form action="/recrutement/ldm/<%=recru._id%>" method="POST">
-                        <button>Telecharger</button>
-                    </form> </span>
-                </li>
-                <li class="option">
-                    <span class="option-text">
-                        <a href="/recrutement/ldm/<%=recru._id%>">view</a></span>
-                </li>
-            </ul>
-        </div>
-        
-    </div>
-
+<%- include('partials/status-tabs', { labels: LABELS.applicationStatus, counts: null, allLabel: 'Toutes' }) %>
+<div class="toolbar">
+  <%- include('partials/search', { placeholder: 'Nom, e-mail ou poste…', keep: { status } }) %>
 </div>
+
+<% if (!recrutements.length) { %>
+  <div class="card">
+    <% if (q || status) { %>
+      <%- include('partials/empty-state', { icon: 'bx-search', title: 'Aucune candidature trouvée', text: 'Aucune candidature ne correspond à ces critères.', action: { href: '/recrutement', label: 'Voir toutes les candidatures' } }) %>
+    <% } else { %>
+      <%- include('partials/empty-state', { icon: 'bx-briefcase', title: 'Aucune candidature reçue', text: 'Les candidatures envoyées depuis le site public apparaîtront ici.' }) %>
     <% } %>
-    
-
-
-    
-</section>
-   <script src="/js/recrutement.js"></script>
-</body>
-</html>
+  </div>
+<% } else { %>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th scope="col">Candidat</th><th scope="col">Poste</th><th scope="col">Documents</th><th scope="col">Reçue le</th><th scope="col">Statut</th><th scope="col" class="col-actions"><span class="sr-only">Actions</span></th></tr>
+      </thead>
+      <tbody>
+        <% for (const r of recrutements) { %>
+          <tr class="<%= r.status === 'nouvelle' ? 'is-unread' : '' %>">
+            <td class="cell-main">
+              <div class="person">
+                <%- include('partials/avatar', { person: { name: r.name } }) %>
+                <div class="person__text">
+                  <a class="person__name" href="/recrutement/<%= r._id %>"><%= r.name %></a>
+                  <span class="cell-sub"><% if (r.email) { %><a href="mailto:<%= r.email %>"><%= r.email %></a><% } else { %>E-mail non fourni<% } %></span>
+                </div>
+              </div>
+            </td>
+            <td data-label="Poste"><%= r.poste %></td>
+            <td data-label="Documents">
+              <span class="cluster">
+                <a class="chip" href="/recrutement/cv/<%= r._id %>" target="_blank" rel="noopener" title="Ouvrir le CV"><i class="bx bx-file" aria-hidden="true"></i>CV</a>
+                <a class="chip" href="/recrutement/ldm/<%= r._id %>" target="_blank" rel="noopener" title="Ouvrir la lettre de motivation"><i class="bx bx-file" aria-hidden="true"></i>Lettre</a>
+              </span>
+            </td>
+            <td data-label="Reçue le" class="nowrap"><%= formatShortDay(r.createdAt) || '—' %></td>
+            <td data-label="Statut"><span class="badge badge--<%= LABELS.tone[r.status] || 'neutral' %>"><%= LABELS.applicationStatus[r.status] || r.status %></span></td>
+            <td class="col-actions">
+              <div class="actions">
+                <a class="btn btn--ghost btn--sm" href="/recrutement/<%= r._id %>">Examiner</a>
+                <form action="/recrutement/<%= r._id %>?_method=DELETE" method="POST" data-confirm="Supprimer la candidature de <%= r.name %> ainsi que son CV et sa lettre ?" data-confirm-action="Supprimer">
+                  <button type="submit" class="btn-icon btn-icon--danger" aria-label="Supprimer la candidature de <%= r.name %>" title="Supprimer"><i class="bx bx-trash" aria-hidden="true"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+  <%- include('partials/pagination') %>
+<% } %>

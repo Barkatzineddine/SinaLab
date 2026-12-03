@@ -1,0 +1,21 @@
+<%# Flash messages (success / error), read lazily from res.locals when the view renders.
+    (`locals` cannot be used here: ejs-mate shadows it with its own object.) %>
+<% const flashOk = typeof success !== 'undefined' && success ? success : []; const flashKo = typeof error !== 'undefined' && error ? error : []; %>
+<% if (flashOk.length || flashKo.length) { %>
+<div class="flash-stack">
+  <% for (const msg of flashOk) { %>
+  <div class="alert alert--success" role="status">
+    <i class="bx bx-check-circle" aria-hidden="true"></i>
+    <p class="alert__text"><%= msg %></p>
+    <button type="button" class="alert__close" data-dismiss aria-label="Fermer le message" title="Fermer"><i class="bx bx-x" aria-hidden="true"></i></button>
+  </div>
+  <% } %>
+  <% for (const msg of flashKo) { %>
+  <div class="alert alert--error" role="alert">
+    <i class="bx bx-error-circle" aria-hidden="true"></i>
+    <p class="alert__text"><%= msg %></p>
+    <button type="button" class="alert__close" data-dismiss aria-label="Fermer le message" title="Fermer"><i class="bx bx-x" aria-hidden="true"></i></button>
+  </div>
+  <% } %>
+</div>
+<% } %>

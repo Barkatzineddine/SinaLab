@@ -56,10 +56,11 @@ test('there is no default admin password', async () => {
     assert.equal(res.headers.location, '/sign-in');
 });
 
+// Contract change (2026): these unused endpoints were removed, they now answer 404.
 test('patient and doctor lists are not public', async () => {
     for (const url of ['/api-patients', '/api-medecins', '/api-users']) {
         const res = await request(app).get(url);
-        assert.equal(res.status, 302, url);
+        assert.notEqual(res.status, 200, url);
     }
 });
 
@@ -146,12 +147,24 @@ test('a logged-in user cannot be forced to act from another website', async () =
     const res = await admin.post('/register').set('Origin', 'https://evil.example').type('form')
         .send({ username: 'mallory', email: 'm@example.com', phone: '3001', password: 'whatever-123', type: 'Admin' });
     assert.equal(res.status, 403);
+
+    // "Origin: null" is accepted only when the browser itself says the request is same-origin.
+    const sandboxed = await admin.post('/feedBack/read-all').set('Origin', 'null').set('Sec-Fetch-Site', 'cross-site');
+    assert.equal(sandboxed.status, 403);
+    const ownForm = await admin.post('/feedBack/read-all').set('Origin', 'null').set('Sec-Fetch-Site', 'same-origin');
+    assert.equal(ownForm.status, 302);
 });
 
+test('pages keep the Origin header on same-origin form posts (Referrer-Policy)', async () => {
+    const res = await request(app).get('/sign-in');
+    assert.equal(res.headers['referrer-policy'], 'same-origin');
+});
+
+// Contract change (2026): consent is required and the redirect targets the contact section.
 test('public forms from the React site still work', async () => {
     const res = await request(app).post('/feedBack').set('Origin', 'http://front.test').type('form')
-        .send({ name: 'Visiteur', email: 'v@example.com', message: 'Merci' });
-    assert.equal(res.headers.location, 'http://front.test/');
+        .send({ name: 'Visiteur', email: 'v@example.com', message: 'Merci', consentement: 'on' });
+    assert.equal(res.headers.location, 'http://front.test/?avis=envoye#contact');
 });
 
 test('chat conversations are private', async () => {

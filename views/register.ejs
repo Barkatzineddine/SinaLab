@@ -1,61 +1,74 @@
-<!DOCTYPE html>
-<html lang="en" dir="ltr">
-  <head>
-    <meta charset="UTF-8">
-    <link rel="stylesheet" href="/css/registre.css">
-     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-     <title>SinaLab</title>
-   </head>
-<body>
-  <div class="container">
-    <p><%=success%></p>
-    <p><%=error%></p>
-    <div class="title">Registration</div>
-    <div class="content">
-      <form action="/register" method="post">
-        <div class="user-details">
-          
-          <div class="input-box">
-            <span class="details">Username</span>
-            <input name="username" type="text" placeholder="Enter your username" required>
-          </div>
-          <div class="input-box">
-            <span class="details">Email</span>
-            <input type="email" name="email" placeholder="Enter your email" required>
-          </div>
-          <div class="input-box">
-            <span class="details">Phone Number</span>
-            <input type="tel" name="phone" placeholder="Enter your number" required>
-          </div>
-          <div class="input-box">
-            <span class="details">Password</span>
-            <input type="password" name="password" minlength="8" placeholder="Enter your password" required>
-          </div>
-          
-        </div>
-        <section>
-          <label for="type">Chouse a type</label>
-          <select id="type" name="type" >
-              <option value="Patient">Patien</option>
-              <option value="Admin">Administrateur</option>
-              <option value="Medecin">Medecin</option>
-              
-          </select>
-      </section>
-
-      <section class="medecin-assoscie">
-          <label id="medecin" for="medecin">medecin</label>
-          <input id="medecin" name="medecin" type='text' autofocus>
-      </section>
-        
-        <div class="button">
-          <input type="submit" value="Register">
-        </div>
-      </form>
-    </div>
+<% layout('layouts/app') -%>
+<% block('title', 'Créer un compte') -%>
+<%# Locals: medecins (username), to pick the doctor of a new patient. %>
+<header class="page-header">
+  <div class="page-header__text">
+    <h1>Créer un compte</h1>
+    <p>Ajoutez un patient, un médecin ou un administrateur. Il pourra se connecter immédiatement.</p>
   </div>
+</header>
 
-  <script src="/js/register.js"></script>
+<div class="grid grid--main-aside">
+  <section class="card">
+    <div class="card__header"><h2>Informations du compte</h2></div>
+    <form action="/register" method="POST" class="card__body form" autocomplete="off">
+      <div class="form-grid">
+        <div class="field">
+          <label for="type">Rôle</label>
+          <select id="type" name="type" required>
+            <option value="Patient">Patient</option>
+            <option value="Medecin">Médecin</option>
+            <option value="Admin">Administrateur</option>
+          </select>
+        </div>
+        <div class="field" data-show-if="type=Patient">
+          <label for="medecin">Médecin traitant <span class="optional">(facultatif)</span></label>
+          <select id="medecin" name="medecin">
+            <option value="">— Aucun —</option>
+            <% for (const m of medecins) { %><option value="<%= m.username %>"><%= m.username %></option><% } %>
+          </select>
+          <% if (!medecins.length) { %><span class="hint">Aucun médecin enregistré pour le moment.</span><% } %>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="username">Nom d’utilisateur</label>
+          <input id="username" name="username" type="text" required minlength="3" maxlength="30" pattern="[A-Za-z0-9]+" autocapitalize="none" spellcheck="false" aria-describedby="username-hint">
+          <span class="hint" id="username-hint">3 à 30 lettres ou chiffres, sans espace ni accent.</span>
+        </div>
+        <div class="field">
+          <label for="email">Adresse e-mail</label>
+          <input id="email" name="email" type="email" required maxlength="254" placeholder="prenom.nom@exemple.com">
+        </div>
+        <div class="field">
+          <label for="phone">Téléphone</label>
+          <input id="phone" name="phone" type="tel" inputmode="tel" required maxlength="20" placeholder="0550 12 34 56">
+        </div>
+        <div class="field">
+          <label for="password">Mot de passe provisoire</label>
+          <div class="input-icon input-icon--toggle">
+            <i class="bx bx-lock-alt" aria-hidden="true"></i>
+            <input id="password" name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password" aria-describedby="password-hint">
+            <button type="button" class="password-toggle" data-password-toggle="password" aria-label="Afficher le mot de passe" title="Afficher le mot de passe" aria-pressed="false" hidden><i class="bx bx-show" aria-hidden="true"></i></button>
+          </div>
+          <span class="hint" id="password-hint">8 caractères minimum. À transmettre à la personne, qui pourra le changer.</span>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary"><i class="bx bx-user-plus" aria-hidden="true"></i>Créer le compte</button>
+        <a class="btn btn--link" href="/">Annuler</a>
+      </div>
+    </form>
+  </section>
 
-</body>
-</html>
+  <aside class="card">
+    <div class="card__header"><h2>Les rôles</h2></div>
+    <div class="card__body">
+      <dl class="detail-list">
+        <div><i class="bx bx-user" aria-hidden="true"></i><div><dt>Patient</dt><dd>Consulte ses résultats et échange avec ses médecins et le laboratoire.</dd></div></div>
+        <div><i class="bx bx-plus-medical" aria-hidden="true"></i><div><dt>Médecin</dt><dd>Suit ses patients et consulte leurs résultats.</dd></div></div>
+        <div><i class="bx bx-shield-quarter" aria-hidden="true"></i><div><dt>Administrateur</dt><dd>Gère les comptes, les résultats, les publications et les demandes du site public.</dd></div></div>
+      </dl>
+    </div>
+  </aside>
+</div>

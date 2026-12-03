@@ -1,70 +1,60 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link
-      href="https://unpkg.com/boxicons@2.0.7/css/boxicons.min.css"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="/css/patientlist.css" />
-    <link rel="stylesheet" href="/css/demanderec.css" />
-    <title>SinaLab</title>
-</head>
-<body>
-    
-    <%- include('partials/nav.ejs') %>
-    <section class="partientlist-section">
-        <p style="text-align: center; color: green; font-size: 13px; z-index: 1111; position: absolute;top: 10px; left: 40%;"><%=success%></p>
-    <p style="text-align: center; color: red; font-size: 13px; z-index: 1111; position: absolute;top: 10px; left: 40%;"><%=error%></p>
-        <div class="partientlist-section-part1">
-    <div>
-    <h2>Bienvenu  ,<%=user.type%> - <%=user.username%></h2>
-    <p>
-        Une autre phrase pour souhaiter la bienvenue ou je ne sais quoi mais
-        c’est une phrase
-      </p>
+<% layout('layouts/app') -%>
+<% block('title', 'Avis des visiteurs') -%>
+<%# Locals: feeds (unread first), pagination, q, status ('' | 'non-lus' | 'lus'), statuses, unreadCount %>
+<header class="page-header">
+  <div class="page-header__text">
+    <h1>Avis des visiteurs</h1>
+    <p>Messages envoyés depuis le formulaire de contact du site public. <%= unreadCount %> non lu<%= unreadCount > 1 ? 's' : '' %>.</p>
+  </div>
+  <% if (unreadCount > 0) { %>
+    <div class="page-header__actions">
+      <form action="/feedBack/read-all" method="POST">
+        <button type="submit" class="btn btn--secondary"><i class="bx bx-check-double" aria-hidden="true"></i>Tout marquer comme lu</button>
+      </form>
     </div>
-    </div>
-    <div class="demanderec-section-part2">
-        <h2>feedBacks</h2>
-    </div>
-    <div class="demanderec-section-part3">
-    <% for (let feed of feeds){ %>
-    <div  class="recbox" style="padding: 0; padding-bottom: 20px;"> 
+  <% } %>
+</header>
 
-        <div class="recbox-part1" >
-            <div style="display: flex; flex-direction: column;">
-                <h3 style="padding:5px 0 0 0; color: black;"><span style="color:#740606;">name: </span><%=feed.name%></h3>
-                <h3 style="padding: 0; padding-bottom: 10px;color: black;"><span style="color:#740606;">email: </span> <%=feed.email%> </3h>
+<%- include('partials/status-tabs', { labels: LABELS.feedbackStatus, counts: null }) %>
+<div class="toolbar">
+  <%- include('partials/search', { placeholder: 'Nom, e-mail ou contenu…', keep: { status } }) %>
+</div>
+
+<% if (!feeds.length) { %>
+  <div class="card">
+    <% if (q || status) { %>
+      <%- include('partials/empty-state', { icon: 'bx-search', title: status === 'non-lus' && !q ? 'Tout est lu' : 'Aucun avis trouvé', text: status === 'non-lus' && !q ? 'Aucun nouveau message à traiter.' : 'Aucun message ne correspond à ces critères.', action: { href: '/feedBack', label: 'Voir tous les avis' } }) %>
+    <% } else { %>
+      <%- include('partials/empty-state', { icon: 'bx-message-square-dots', title: 'Aucun avis', text: 'Les messages envoyés depuis le site public apparaîtront ici.' }) %>
+    <% } %>
+  </div>
+<% } else { %>
+  <div class="stack">
+    <% for (const f of feeds) { %>
+      <article class="card message-card<%= f.read ? '' : ' is-unread' %>">
+        <div class="message-card__head">
+          <div class="person">
+            <%- include('partials/avatar', { person: { name: f.name } }) %>
+            <div class="person__text">
+              <h2 class="person__name"><%= f.name %></h2>
+              <span class="cell-sub"><a href="mailto:<%= f.email %>"><%= f.email %></a> · <%= formatDateTime(f.createdAt) %></span>
             </div>
-            <form action="/feedBack/<%=feed._id%>?_method=DELETE" method="POST">
-                <button><img alt="" src="roundsupp.svg"></button>
-            </form> 
-           
+          </div>
+          <% if (!f.read) { %><span class="badge badge--info">Non lu</span><% } else { %><span class="badge badge--neutral">Lu</span><% } %>
         </div>
-        <hr style="color: rgba(155, 162, 168, 0.824);">
-        <div class="recbox-part2">
-            <p style="font-size: 16px; padding-top: 8px; font-family:'Poppins'; font-weight: 500; "><%=feed.message%>
-            </p>
+        <p class="message-card__body pre-line"><%= f.message %></p>
+        <div class="message-card__foot">
+          <a class="btn btn--ghost btn--sm" href="mailto:<%= f.email %>?subject=<%= encodeURIComponent('Votre message à SinaLab') %>"><i class="bx bx-reply" aria-hidden="true"></i>Répondre</a>
+          <form action="/feedBack/<%= f._id %>/read?_method=PATCH" method="POST">
+            <input type="hidden" name="read" value="<%= f.read ? 'false' : 'true' %>">
+            <button type="submit" class="btn btn--secondary btn--sm"><i class="bx <%= f.read ? 'bx-envelope' : 'bx-envelope-open' %>" aria-hidden="true"></i><%= f.read ? 'Marquer comme non lu' : 'Marquer comme lu' %></button>
+          </form>
+          <form action="/feedBack/<%= f._id %>?_method=DELETE" method="POST" data-confirm="Supprimer le message de <%= f.name %> ?" data-confirm-action="Supprimer">
+            <button type="submit" class="btn-icon btn-icon--danger" aria-label="Supprimer le message de <%= f.name %>" title="Supprimer"><i class="bx bx-trash" aria-hidden="true"></i></button>
+          </form>
         </div>
-
-        
-        
-        
-       
-        </div> <% } %>
-        
-    </div>
-
-
-   
-    </div>
-
-
-    
-</section>
-    
-</body>
-</html>
+      </article>
+    <% } %>
+  </div>
+  <%- include('partials/pagination') %>
+<% } %>

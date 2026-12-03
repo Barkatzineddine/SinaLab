@@ -1,107 +1,213 @@
-<!DOCTYPE html>
+<% layout('layouts/app') -%>
+<% block('title', user.type === 'Admin' ? 'Tableau de bord' : 'Accueil') -%>
+<%# Locals: theUser (profile), stats, and by role:
+    Admin: latestReservations | Medecin: latestResults | Patient: lastResult, medecins %>
+<%
+  const TIPS = [
+    'Pour une glycémie ou un bilan lipidique, venez à jeun depuis 8 à 12 heures.',
+    'Buvez un verre d’eau avant une prise de sang : le prélèvement en est facilité.',
+    'Apportez votre ordonnance et votre carte Chifa le jour du prélèvement.',
+    'Signalez au laboratoire les médicaments que vous prenez, certains modifient les résultats.',
+    'Pour un recueil d’urines, utilisez le flacon stérile remis par le laboratoire.',
+    'Évitez un effort physique intense la veille d’un bilan sanguin.',
+  ];
+  const now = new Date();
+  const dayOfYear = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+  const tip = TIPS[dayOfYear % TIPS.length];
+  const hour = Number(new Intl.DateTimeFormat('fr-FR', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Africa/Algiers' }).format(now));
+  const hello = hour >= 18 || hour < 5 ? 'Bonsoir' : 'Bonjour';
+  const statCard = (href, icon, value, label, alert) => ({ href, icon, value, label, alert });
+  let cards = [];
+  if (user.type === 'Admin') cards = [
+    statCard('/patients', 'bx-group', stats.patients, 'Patients'),
+    statCard('/medecins', 'bx-plus-medical', stats.medecins, 'Médecins'),
+    statCard('/reservations?status=nouvelle', 'bx-calendar-check', stats.newReservations, 'Réservations à traiter', stats.newReservations > 0),
+    statCard('/feedBack?status=non-lus', 'bx-message-square-dots', stats.unreadFeedback, 'Avis non lus', stats.unreadFeedback > 0),
+    statCard('/recrutement?status=nouvelle', 'bx-briefcase', stats.newApplications, 'Nouvelles candidatures', stats.newApplications > 0),
+    statCard('/send-result', 'bx-file', stats.resultsThisMonth, 'Résultats envoyés ce mois-ci'),
+  ];
+  else if (user.type === 'Medecin') cards = [
+    statCard('/patients', 'bx-group', stats.patients, 'Patients suivis'),
+    statCard('/patients', 'bx-file', stats.recentResults, 'Résultats reçus (7 jours)'),
+    statCard('/chatList', 'bx-chat', stats.unreadMessages, 'Messages non lus', stats.unreadMessages > 0),
+  ];
+  else cards = [
+    statCard('/results', 'bx-file', stats.results, 'Résultats disponibles'),
+    statCard('/chatList', 'bx-chat', stats.unreadMessages, 'Messages non lus', stats.unreadMessages > 0),
+  ];
+%>
 
-<html lang="en" dir="ltr">
-  <head>
-    <meta charset="UTF-8" />
-   
-    <link rel="stylesheet" href="/css/home.css" />
-   
-    <link
-      href="https://unpkg.com/boxicons@2.0.7/css/boxicons.min.css"
-      rel="stylesheet"
-    />
+<section class="welcome">
+  <div>
+    <h1><%= hello %>, <%= user.username %></h1>
+    <p><%= LABELS.role[user.type] %> · <span class="nowrap"><%= new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Algiers' }).format(now) %></span></p>
+  </div>
+  <% if (user.type === 'Admin') { %>
+    <div class="cluster">
+      <a class="btn btn--light" href="/send-result"><i class="bx bx-upload" aria-hidden="true"></i>Envoyer un résultat</a>
+      <a class="btn btn--light" href="/register"><i class="bx bx-user-plus" aria-hidden="true"></i>Créer un compte</a>
+    </div>
+  <% } else if (user.type === 'Patient') { %>
+    <a class="btn btn--light" href="/results"><i class="bx bx-file" aria-hidden="true"></i>Voir mes résultats</a>
+  <% } else { %>
+    <a class="btn btn--light" href="/patients"><i class="bx bx-group" aria-hidden="true"></i>Voir mes patients</a>
+  <% } %>
+</section>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  </head>
-  <body>
-    <%- include('partials/nav.ejs') %>
-    
-    <section class="home-section">
-      <p style="text-align: center; color: green; font-size: 13px; z-index: 11111; position: absolute;top: 10px; left: 45%;"><%=success%></p>
-    <p style="text-align: center; color: red; font-size: 13px; z-index: 11111; position: absolute;top: 10px; left: 45%;"><%=error%></p>
-      <div class="large-home-section">
-        <div class="bienvenuecard">
-          <div class="bienvenuedate"></div>
-          <h3>BIENVENUE , <%=user.type%>-<%=user.username%></h3>
-          <p>Passez une bonne journée !</p>
+<h2 class="sr-only"><%= user.type === 'Admin' ? 'Tableau de bord' : 'Votre activité' %></h2>
+<div class="stats">
+  <% for (const c of cards) { %>
+    <a class="stat-card<%= c.alert ? ' stat-card--alert' : '' %>" href="<%= c.href %>">
+      <span class="stat-card__icon" aria-hidden="true"><i class="bx <%= c.icon %>"></i></span>
+      <span class="stat-card__value"><%= c.value %></span>
+      <span class="stat-card__label"><%= c.label %></span>
+    </a>
+  <% } %>
+</div>
+
+<div class="grid grid--main-aside">
+  <div class="stack">
+    <% if (user.type === 'Admin') { %>
+      <section class="card">
+        <div class="card__header">
+          <div><h2>Dernières réservations</h2><p>Demandes envoyées depuis le site public.</p></div>
+          <a class="card__link" href="/reservations">Tout voir</a>
         </div>
-        <div class="home-section-part-info">
-          <div class="meduim-btn-con">
-            
-            <%if(user.type==="Admin"){%> <a href="/patients"><button class="btn-home-patient">patients</button></a> <%}%>
-            <%if(user.type==="Admin"){%> <a href="/feedBack"><button class="btn-home-patient">feedBack</button></a> <%}%>
-            <%if(user.type==="Medecin"){%> <a href="/patients"><button class="btn-home-patient">patients</button></a> <%}%>
-            <%if(user.type==="Medecin"){%> <a href="/chatList"><button class="btn-home-patient">chatList</button></a> <%}%>
-            <%if(user.type==="Patient"){%> <a href="/results"><button class="btn-home-patient">results</button></a> <%}%>
-            <%if(user.type==="Patient"){%> <a href="/chatList"><button class="btn-home-patient">chatList</button></a> <%}%>
-           
-            <%if(user.type==="Admin"){%>  <a href="/medecins"><button class="btn-home-patient">médecins</button></a><%}%>
-          
+        <% if (!latestReservations.length) { %>
+          <%- include('partials/empty-state', { icon: 'bx-calendar', title: 'Aucune réservation', text: 'Les demandes de rendez-vous du site public apparaîtront ici.' }) %>
+        <% } else { %>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th scope="col">Demandeur</th><th scope="col">Prélèvement</th><th scope="col">Reçue le</th><th scope="col">Statut</th></tr></thead>
+              <tbody>
+                <% for (const r of latestReservations) { %>
+                  <tr>
+                    <td class="cell-main"><span class="person__name"><%= r.name %></span><span class="cell-sub"><%= formatPhone(r.phone) %></span></td>
+                    <td data-label="Prélèvement"><%= LABELS.lieu[r.lieu] || '—' %><% if (r.date) { %><span class="cell-sub">le <%= formatShortDay(r.date) %><%= r.creneau ? ', ' + LABELS.creneau[r.creneau].toLowerCase() : '' %></span><% } %></td>
+                    <td data-label="Reçue le" class="nowrap"><%= formatShortDay(r.createdAt) %></td>
+                    <td data-label="Statut"><span class="badge badge--<%= LABELS.tone[r.status] || 'neutral' %>"><%= LABELS.reservationStatus[r.status] || r.status %></span></td>
+                  </tr>
+                <% } %>
+              </tbody>
+            </table>
           </div>
-          <div class="small-box-con">
-            <div class="small-box-hom">
-              <h3>Conseil du jour !</h3>
-              <p>
-                Lorem Ipsum is simply dummy text of the printing and typesetting
-                industry. Lorem Ipsum has been the industry's standard dummy text
-                ever since the 1500s,
-              </p>
+        <% } %>
+      </section>
+    <% } else if (user.type === 'Medecin') { %>
+      <section class="card">
+        <div class="card__header">
+          <div><h2>Derniers résultats de vos patients</h2><p>Les cinq résultats les plus récents.</p></div>
+          <a class="card__link" href="/patients">Mes patients</a>
+        </div>
+        <% if (!latestResults.length) { %>
+          <%- include('partials/empty-state', { icon: 'bx-file', title: 'Aucun résultat pour le moment', text: 'Les résultats envoyés à vos patients apparaîtront ici.' }) %>
+        <% } else { %>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th scope="col">Analyse</th><th scope="col">Patient</th><th scope="col">Date</th><th scope="col" class="col-actions"><span class="sr-only">Actions</span></th></tr></thead>
+              <tbody>
+                <% for (const r of latestResults) { %>
+                  <tr>
+                    <td class="cell-main"><span class="person__name"><%= r.name %></span></td>
+                    <td data-label="Patient"><% if (r.owner) { %><a href="/patients/<%= r.owner._id %>"><%= r.owner.username %></a><% } else { %>—<% } %></td>
+                    <td data-label="Date" class="nowrap"><%= formatShortDay(r.createdAt) %></td>
+                    <td class="col-actions">
+                      <div class="actions">
+                        <a class="btn-icon btn-icon--brand" href="/results/<%= r._id %>" target="_blank" rel="noopener" aria-label="Voir <%= r.name %>" title="Voir"><i class="bx bx-show" aria-hidden="true"></i></a>
+                        <a class="btn-icon" href="/results/<%= r._id %>/download" aria-label="Télécharger <%= r.name %>" title="Télécharger"><i class="bx bx-download" aria-hidden="true"></i></a>
+                      </div>
+                    </td>
+                  </tr>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </section>
+    <% } else { %>
+      <section class="card">
+        <div class="card__header">
+          <div><h2>Dernier résultat</h2><p>Vos résultats restent consultables à tout moment.</p></div>
+          <a class="card__link" href="/results">Tous mes résultats</a>
+        </div>
+        <div class="card__body">
+          <% if (lastResult) { %>
+            <div class="result-highlight">
+              <div class="person">
+                <span class="file-icon" aria-hidden="true"><i class="bx bx-file"></i></span>
+                <div class="person__text">
+                  <span class="person__name"><%= lastResult.name %></span>
+                  <span class="cell-sub">Disponible depuis le <%= formatDay(lastResult.createdAt) %></span>
+                </div>
+              </div>
+              <div class="cluster">
+                <a class="btn btn--ghost btn--sm" href="/results/<%= lastResult._id %>" target="_blank" rel="noopener"><i class="bx bx-show" aria-hidden="true"></i>Voir</a>
+                <a class="btn btn--secondary btn--sm" href="/results/<%= lastResult._id %>/download"><i class="bx bx-download" aria-hidden="true"></i>Télécharger</a>
+              </div>
             </div>
-            
-              <%if(user.type==="Admin"){%>
-                <div class="small-box-hom">
-                   <a href="/reservations" style="text-decoration: none;"><h3>Gerer les reservations</h3></a> 
-              <p>
-                Lorem Ipsum is simply dummy text of the printing and typesetting
-                industry. Lorem Ipsum has been the industry's standard dummy text
-                ever since the 1500s,
-              </p>
-            </div>
-              <%}%>
-            
+          <% } else { %>
+            <%- include('partials/empty-state', { icon: 'bx-file', title: 'Aucun résultat pour le moment', text: 'Vous serez informé dès qu’un résultat sera disponible.' }) %>
+          <% } %>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card__header"><div><h2>Mes médecins</h2><p>Ils peuvent consulter vos résultats.</p></div><a class="card__link" href="/chatList">Messagerie</a></div>
+        <% if (!medecins.length) { %>
+          <%- include('partials/empty-state', { icon: 'bx-plus-medical', title: 'Aucun médecin associé', text: 'Vous pouvez indiquer votre médecin traitant dans vos paramètres.', action: { href: '/updateProfile', label: 'Ajouter mon médecin', icon: 'bx-user-plus' } }) %>
+        <% } else { %>
+          <ul class="list">
+            <% for (const m of medecins) { %>
+              <li class="list__item">
+                <div class="person">
+                  <%- include('partials/avatar', { person: m }) %>
+                  <div class="person__text">
+                    <span class="person__name"><%= m.username %></span>
+                    <span class="cell-sub"><a href="mailto:<%= m.email %>"><%= m.email %></a><%= m.phone ? ' · ' + formatPhone(m.phone) : '' %></span>
+                  </div>
+                </div>
+              </li>
+            <% } %>
+          </ul>
+        <% } %>
+      </section>
+    <% } %>
+  </div>
+
+  <aside class="stack">
+    <section class="card">
+      <div class="card__header"><h2>Mon profil</h2><a class="btn-icon btn-icon--brand" href="/updateProfile" aria-label="Modifier mon profil" title="Modifier mon profil"><i class="bx bx-edit" aria-hidden="true"></i></a></div>
+      <div class="card__body">
+        <div class="person">
+          <%- include('partials/avatar', { person: theUser, size: 'lg' }) %>
+          <div class="person__text">
+            <span class="person__name"><%= user.username %></span>
+            <span><span class="badge badge--role-<%= user.type %>"><%= LABELS.role[user.type] %></span></span>
           </div>
         </div>
-      </div>
-      <div class="small-home-section">
-        <div class="small-home-con">
-          <div>
-            <h3>Mon Profil</h3>
-            <a href="/updateProfile"><i  style="color: #740606" class="bx bx-edit"></i></a>
-          </div>
-          <div>
-            <img alt="" src="<%=theUser.photo%>" />
-            <div class="small-home-info-con">
-              <h3><%=user.username%></h3>
-            <p><%=user.email%></p>
-            </div>
-            <div>
-             
-            </div>
-          </div>
-          <div>
-            <p>
-              informations relatives au patient , son age , ou le nombre
-              d’analyses effectuées , tout dépends des données qu’on aura décidé
-              de mettre ici !
-            </p>
-          </div>
-        </div>
-        <%if(user.type==="Admin"){%>
-        <div class="small-home-con">
-          <div>
-            <h3>Les publications</h3>
-            <a href="/Publication"><i  style="color: #740606" class="bx bx-edit"></i></a>
-          </div>
-          <div>
-            <h4>
-              informations relatives au patient , son age , ou le nombre
-              d’analyses 
-            </h4>
-          </div>
-        </div>
-        <%}%>
+        <dl class="detail-list">
+          <div><i class="bx bx-envelope" aria-hidden="true"></i><div><dt>E-mail</dt><dd><%= theUser.email %></dd></div></div>
+          <% if (theUser.phone) { %><div><i class="bx bx-phone" aria-hidden="true"></i><div><dt>Téléphone</dt><dd><%= formatPhone(theUser.phone) %></dd></div></div><% } %>
+          <% if (theUser.createdAt) { %><div><i class="bx bx-calendar" aria-hidden="true"></i><div><dt>Membre depuis</dt><dd><%= formatDay(theUser.createdAt) %></dd></div></div><% } %>
+        </dl>
       </div>
     </section>
-    <script src="/js/home.js"></script>
-  </body>
-</html>
+    <% if (user.type === 'Admin') { %>
+      <section class="card">
+        <div class="card__header"><h2>Accès rapides</h2></div>
+        <div class="card__body">
+          <div class="quick-links">
+            <a class="quick-link" href="/Publication"><i class="bx bx-news" aria-hidden="true"></i>Publications</a>
+            <a class="quick-link" href="/stats"><i class="bx bx-bar-chart-alt-2" aria-hidden="true"></i>Statistiques</a>
+            <a class="quick-link" href="/journal"><i class="bx bx-history" aria-hidden="true"></i>Journal</a>
+            <a class="quick-link" href="/chatList"><i class="bx bx-chat" aria-hidden="true"></i>Messagerie</a>
+          </div>
+        </div>
+      </section>
+    <% } else { %>
+      <section class="card">
+        <div class="card__header"><h2>Conseil du jour</h2></div>
+        <div class="card__body"><p class="tip"><i class="bx bx-bulb" aria-hidden="true"></i><span><%= tip %></span></p></div>
+      </section>
+    <% } %>
+  </aside>
+</div>

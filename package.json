@@ -10,7 +10,9 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env app.js",
     "dev": "node --watch --env-file-if-exists=.env app.js",
-    "test": "node --test --test-concurrency=1 \"test/*.test.js\""
+    "test": "node --test --test-concurrency=1 \"test/*.test.js\"",
+    "seed": "node --env-file-if-exists=.env scripts/seed.js",
+    "seed:reset": "node --env-file-if-exists=.env scripts/seed.js --reset"
   },
   "author": "Mohamed Zineddine Barkat",
   "license": "ISC",

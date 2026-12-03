@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<%# Layout without sidebar: sign-in page and error pages for visitors who are not signed in. %>
+<% const pageTitle = block('title').toString(); %>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#740606">
+  <meta name="robots" content="noindex, nofollow">
+  <title><%= pageTitle ? pageTitle + ' – SinaLab' : 'SinaLab – Laboratoire d’analyses médicales' %></title>
+  <link rel="icon" href="/logono.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <script src="/js/ui.js" defer></script>
+</head>
+<body class="auth-body">
+  <main id="main" class="auth">
+    <%- body %>
+  </main>
+</body>
+</html>

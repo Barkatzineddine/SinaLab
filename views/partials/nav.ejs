@@ -1,142 +1,87 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/css/nav.css" />
-    <!-- Boxicons CDN Link -->
-    <link
-      href="https://unpkg.com/boxicons@2.0.7/css/boxicons.min.css"
-      rel="stylesheet"
-    />
-    <title>Sinalab</title>
-    
-</head>
-<body>
-    <div class="sidebar">
-        <div class="logo-details">
-          <img alt="" src="logono.svg" class="bx bxl-c-plus-plus icon"></img>
-          <div class="logo_name">Sinalab</div>
-          <i class="bx bx-menu" id="btn"></i>
-        </div>
-        <ul class="nav-list">
-          <li>
-            <a href="/">
-              <i class='bx bx-home'></i>
-              <span class="links_name">Home</span>
-            </a>
-            <span class="tooltip">Home</span>
-          </li>
-          <%if(user.type === "Medecin" ){%>
-            <li>
-              <a href="/patients">
-                <i class="bx bx-user"></i>
-                <span class="links_name">patients</span>
-              </a>
-              <span class="tooltip">patients</span>
-            </li>
-            <%}%>
-          <%if(user.type === "Admin" ){%>
-          <li>
-            <a href="/register">
-              <i class='bx bx-add-to-queue' ></i>
-              <span class="links_name">Register</span>
-            </a>
-            <span class="tooltip">Register</span>
-          </li>
-          <%}%>
-          <%if(user.type === "Admin" ){%>
-          <li>
-            <a href="/stats">
-              <i class="bx bx-grid-alt"></i>
-              <span class="links_name">Dashboard</span>
-            </a>
-            <span class="tooltip">Dashboard</span>
-          </li>
-          <%}%>
-          <%if(user.type === "Admin" ){%>
-          <li>
-            <a href="/patients">
-              <i class="bx bx-user"></i>
-              <span class="links_name">patients</span>
-            </a>
-            <span class="tooltip">patients</span>
-          </li>
-          <%}%>
-          <%if(user.type==="Admin"){%>
-          <li>
-            <a href="/medecins">
-              <i class='bx bxs-user' ></i>
-              <span class="links_name">medecins</span>
-            </a>
-            <span class="tooltip">medecins</span>
-          </li>
-          <%}%>
-          <%if(user.type==="Patient"){%>
-            <li>
-              <a href="/results">
-                <i class="bx bx-user"></i>
-                <span class="links_name">results</span>
-              </a>
-              <span class="tooltip">results</span>
-            </li>
-            <%}%>
-          <li>
-            <a href="/chatList">
-              <i class="bx bx-chat"></i>
-              <span class="links_name">Messagerie</span>
-            </a>
-            <span class="tooltip">Messagerie</span>
-          </li>
-          
-          <%if(user.type==="Admin"){%>
-            <li>
-              <a href="/Publication">
-                <i class='bx bx-news'></i>
-                <span class="links_name">publication</span>
-              </a>
-              <span class="tooltip">publication</span>
-            </li>
-            <li>
-              <a href="/reservations">
-                <i class='bx bx-folder-plus'></i>
-                <span class="links_name">reservations</span>
-              </a>
-              <span class="tooltip">reservations</span>
-            </li>
-          <li>
-  
-            <a href="/send-result">
-              <i class='bx bx-send'></i>
-              <span class="links_name">send result</span>
-            </a>
-            <span class="tooltip">send result</span>
-          </li>
-          
-          <li>
-            <a href="/recrutement">
-              <i class='bx bx-folder'></i>
-              <span class="links_name">recrutement</span>
-            </a>
-            <span class="tooltip">recrutement</span>
-          </li>
-          <%}%>
-          <li class="profile">
-            <div class="profile-details">
-              <div class="name_job name_jobs">
-                <div class="name"><%=user.username%></div>
-                <div class="job"><%=user.type%></div>
-              </div>
-            </div>
-            <a href="/logout">
-              <i  id="log_out" class="bx bx-log-out">
-            </i>
+<%# Sidebar navigation, built from the role of the signed-in user.
+    Active entry: the first item whose `match` prefixes the current path. %>
+<%
+  const role = user.type;
+  const groups = [
+    { title: 'Général', items: [
+      { href: '/', icon: 'bx-grid-alt', label: role === 'Admin' ? 'Tableau de bord' : 'Accueil', exact: true },
+      { href: '/patients', icon: 'bx-group', label: role === 'Medecin' ? 'Mes patients' : 'Patients', roles: ['Admin', 'Medecin'], match: ['/patients'] },
+      { href: '/medecins', icon: 'bx-plus-medical', label: 'Médecins', roles: ['Admin'], match: ['/medecins'] },
+      { href: '/results', icon: 'bx-file', label: 'Mes résultats', roles: ['Patient'], match: ['/results'] },
+      { href: '/chatList', icon: 'bx-chat', label: 'Messagerie', match: ['/chatList'] },
+    ] },
+    { title: 'Laboratoire', roles: ['Admin'], items: [
+      { href: '/send-result', icon: 'bx-upload', label: 'Envoyer un résultat', match: ['/send-result'] },
+      { href: '/register', icon: 'bx-user-plus', label: 'Créer un compte', match: ['/register'] },
+    ] },
+    { title: 'Site public', roles: ['Admin'], items: [
+      { href: '/reservations', icon: 'bx-calendar-check', label: 'Réservations', match: ['/reservations'] },
+      { href: '/feedBack', icon: 'bx-message-square-dots', label: 'Avis', match: ['/feedback'] },
+      { href: '/recrutement', icon: 'bx-briefcase', label: 'Candidatures', match: ['/recrutement'] },
+      { href: '/Publication', icon: 'bx-news', label: 'Publications', match: ['/publication'] },
+    ] },
+    { title: 'Pilotage', roles: ['Admin'], items: [
+      { href: '/stats', icon: 'bx-bar-chart-alt-2', label: 'Statistiques', match: ['/stats'] },
+      { href: '/journal', icon: 'bx-history', label: 'Journal d’activité', match: ['/journal'] },
+    ] },
+    { title: 'Compte', items: [
+      { href: '/updateProfile', icon: 'bx-cog', label: 'Paramètres', match: ['/updateprofile', '/updatepassword'] },
+    ] },
+  ];
+  const here = String(currentPath || '/').toLowerCase();
+  const isActive = (item) => item.exact ? here === item.href
+    : (item.match || [item.href]).some((m) => here.startsWith(m)); // match entries are lowercase prefixes
+  const allowed = (x) => !x.roles || x.roles.includes(role);
+  const roleLabel = LABELS.role[role] || role;
+%>
+<header class="topbar">
+  <button type="button" class="topbar__toggle" id="nav-open" aria-controls="sidebar" aria-expanded="false" aria-label="Ouvrir le menu" title="Menu">
+    <i class="bx bx-menu" aria-hidden="true"></i>
+  </button>
+  <a class="topbar__brand" href="/"><img src="/logono.svg" alt="" width="30" height="30">SinaLab</a>
+  <span class="topbar__user"><%- include('avatar', { person: user, size: 'sm' }) %></span>
+</header>
+<div class="nav-backdrop" data-nav-close></div>
+<aside class="sidebar" id="sidebar" aria-label="Menu principal">
+  <div class="sidebar__brand">
+    <a class="sidebar__logo" href="/" title="SinaLab – Accueil">
+      <img src="/logono.svg" alt="" width="36" height="36">
+      <span class="sidebar__logo-text"><strong>SinaLab</strong><span>Laboratoire d’analyses</span></span>
+    </a>
+    <button type="button" class="sidebar__collapse" id="nav-collapse" aria-controls="sidebar" aria-expanded="true" aria-label="Réduire le menu" title="Réduire le menu">
+      <i class="bx bx-chevrons-left" aria-hidden="true"></i>
+    </button>
+    <button type="button" class="sidebar__close" data-nav-close aria-label="Fermer le menu" title="Fermer le menu">
+      <i class="bx bx-x" aria-hidden="true"></i>
+    </button>
+  </div>
+  <nav class="sidebar__nav" aria-label="Navigation">
+    <% for (const group of groups.filter(allowed)) { const items = group.items.filter(allowed); if (!items.length) continue; %>
+    <div class="nav-group">
+      <p class="nav-group__title"><%= group.title %></p>
+      <ul class="nav-list">
+        <% for (const item of items) { const active = isActive(item); %>
+        <li>
+          <a class="nav-link<%= active ? ' is-active' : '' %>" href="<%= item.href %>" data-label="<%= item.label %>"<% if (active) { %> aria-current="page"<% } %>>
+            <i class="bx <%= item.icon %>" aria-hidden="true"></i>
+            <span class="nav-link__label"><%= item.label %></span>
           </a>
-          
-          </li>
-        </ul>
-      </div>
-      <script src="/js/nav.js"></script>
-</body>
-</html>
+        </li>
+        <% } %>
+      </ul>
+    </div>
+    <% } %>
+  </nav>
+  <div class="sidebar__footer">
+    <div class="user-chip">
+      <%- include('avatar', { person: user, size: 'sm' }) %>
+      <span class="user-chip__text">
+        <span class="user-chip__name"><%= user.username %></span>
+        <span class="user-chip__role"><%= roleLabel %></span>
+      </span>
+      <form action="/logout" method="POST" class="logout-form">
+        <button type="submit" class="logout-btn" aria-label="Se déconnecter" title="Se déconnecter"><i class="bx bx-log-out" aria-hidden="true"></i></button>
+      </form>
+    </div>
+  </div>
+</aside>

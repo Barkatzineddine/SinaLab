@@ -1,45 +1,58 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/css/publications.css" />
-    <title>Sinalab</title>
-</head>
-<body>
-    <%- include('partials/nav.ejs') %>
-    <div class="publications-form">
-        <p style="text-align: center; color: green; font-size: 13px; z-index: 1111; position: absolute;top: 10px; left: 40%;"><%=success%></p>
-    <p style="text-align: center; color: red; font-size: 13px; z-index: 1111; position: absolute;top: 10px; left: 40%;"><%=error%></p>
-    <div class="con-form-pubs">
-        <div class="new-pubs">
-            <h2>creation des publications</h2>
-            <form action="/publications" method="POST" enctype="multipart/form-data">
+<% layout('layouts/app') -%>
+<% block('title', 'Publications') -%>
+<%# Locals: publications (title, description, img, createdAt, updatedAt), pagination, q %>
+<header class="page-header">
+  <div class="page-header__text">
+    <h1>Publications</h1>
+    <p>Articles et actualités affichés sur le site public du laboratoire.</p>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn--primary" href="#nouvelle-publication"><i class="bx bx-plus" aria-hidden="true"></i>Nouvelle publication</a>
+  </div>
+</header>
 
-                <input type="file" id="my-files" name="img">
-                <label for="title">title</label>
-                <input type="text" id="username" name="title" required>
-                <label for="content">content</label>
-                <textarea  id="content" name="content" placeholder="write the content here ..." required></textarea>
-                <label for="description">Description</label>
-                <textarea  id="description" name="description" placeholder="write the description here ..." ></textarea>
-                <button>publier</button>
-            </form>
-        </div>
-        <div class="delete-pubs">
-            <h2>supprimer une publications</h2>
-            <form action="/publications?_method=DELETE" method="POST">
-    
-           
-                <label for="title">title</label>
-                <input type="text" id="username" name="title" required>
-               
-                <button>supprimer</button>
-            </form>
-        </div>
+<div class="grid grid--main-aside">
+  <section>
+    <div class="toolbar">
+      <h2 class="section-title">En ligne <span class="count-badge"><%= pagination.total %></span></h2>
+      <%- include('partials/search', { placeholder: 'Titre ou résumé…' }) %>
     </div>
-    </div>
-    
-</body>
-</html>
+    <% if (!publications.length) { %>
+      <div class="card">
+        <% if (q) { %>
+          <%- include('partials/empty-state', { icon: 'bx-search', title: 'Aucune publication trouvée', text: 'Aucune publication ne correspond à « ' + q + ' ».' }) %>
+        <% } else { %>
+          <%- include('partials/empty-state', { icon: 'bx-news', title: 'Aucune publication', text: 'Rédigez une première actualité : elle apparaîtra aussitôt sur le site public.' }) %>
+        <% } %>
+      </div>
+    <% } else { %>
+      <div class="grid grid--cards">
+        <% for (const pub of publications) { %>
+          <article class="card pub-card">
+            <img class="pub-card__img" src="/<%= pub.img %>" alt="" loading="lazy">
+            <div class="pub-card__body">
+              <h3><%= pub.title %></h3>
+              <% if (pub.description) { %><p><%= pub.description %></p><% } %>
+              <span class="cell-sub">Publiée le <%= formatDay(pub.createdAt) %><% if (pub.updatedAt && formatDay(pub.updatedAt) !== formatDay(pub.createdAt)) { %> · modifiée le <%= formatDay(pub.updatedAt) %><% } %></span>
+            </div>
+            <div class="pub-card__footer">
+              <a class="btn btn--ghost btn--sm" href="/publications/<%= pub._id %>/edit"><i class="bx bx-edit" aria-hidden="true"></i>Modifier<span class="sr-only"> : <%= pub.title %></span></a>
+              <form action="/publications/<%= pub._id %>?_method=DELETE" method="POST" data-confirm="Supprimer la publication « <%= pub.title %> » ? Elle disparaîtra du site public." data-confirm-action="Supprimer">
+                <button type="submit" class="btn-icon btn-icon--danger" aria-label="Supprimer <%= pub.title %>" title="Supprimer"><i class="bx bx-trash" aria-hidden="true"></i></button>
+              </form>
+            </div>
+          </article>
+        <% } %>
+      </div>
+      <%- include('partials/pagination') %>
+    <% } %>
+  </section>
+
+  <section class="card" id="nouvelle-publication" aria-labelledby="new-pub-title">
+    <div class="card__header"><div><h2 id="new-pub-title">Nouvelle publication</h2><p>Mise en ligne immédiate sur le site public.</p></div></div>
+    <form action="/publications" method="POST" enctype="multipart/form-data" class="card__body form">
+      <%- include('partials/publication-fields', { pub: null }) %>
+      <button type="submit" class="btn btn--primary btn--block"><i class="bx bx-paper-plane" aria-hidden="true"></i>Publier</button>
+    </form>
+  </section>
+</div>

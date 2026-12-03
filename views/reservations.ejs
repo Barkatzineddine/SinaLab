@@ -1,42 +1,81 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/css/reservations.css" />
-    <title>SinaLab</title>
-</head>
-<body>
-    <%- include('partials/nav.ejs') %>
-   <div class="reservation-receive-section">
-    <h2>Liste de reservations </h2>
-    <div class="reservation-demande-con">
-        <%for(let res of reservations){%>
+<% layout('layouts/app') -%>
+<% block('title', 'Réservations') -%>
+<%# Locals: reservations (handledBy populated with username), pagination, q, status, statuses, statusCounts %>
+<%
+  // Next steps offered for each status (the full list stays reachable through "Rouvrir").
+  const NEXT = {
+    nouvelle: [{ to: 'confirmée', label: 'Confirmer', icon: 'bx-check', cls: 'btn--ghost' }, { to: 'annulée', label: 'Annuler la réservation', icon: 'bx-x-circle', cls: 'btn--secondary' }],
+    'confirmée': [{ to: 'traitée', label: 'Marquer traitée', icon: 'bx-check-double', cls: 'btn--ghost' }, { to: 'annulée', label: 'Annuler la réservation', icon: 'bx-x-circle', cls: 'btn--secondary' }],
+    'traitée': [{ to: 'confirmée', label: 'Rouvrir', icon: 'bx-revision', cls: 'btn--secondary' }],
+    'annulée': [{ to: 'nouvelle', label: 'Rouvrir', icon: 'bx-revision', cls: 'btn--secondary' }],
+  };
+%>
+<header class="page-header">
+  <div class="page-header__text">
+    <h1>Réservations</h1>
+    <p>Demandes de rendez-vous envoyées depuis le site public. <%= statusCounts.nouvelle || 0 %> à traiter.</p>
+  </div>
+</header>
 
-            <div class="reservation-demande-item">
-                <div>
-                    <img alt="" src="../homeperson.svg" />
-                </div>
-                <hr>
-                <div class="reservation-demande-item-info">
-                    <h3><span>name:</span> <%=res.name%></h3>
-                    <hr>
-                <h3><span>email:</span><%=res.email%></h3>
-                <hr>
-                <h3><span>phone:</span><%=res.phone%></h3>
-                <hr>
-                <p><span>adresse:</span><%=res.adresse%></p>
-                </div>
-                <form action="/reservations/<%=res._id%>?_method=DELETE" method="POST">
-                    <button style="background-color: none; border: none;"><img alt="" src="roundsupp.svg"></button>
+<%- include('partials/status-tabs', { labels: LABELS.reservationStatus, counts: statusCounts, allLabel: 'Toutes' }) %>
+<div class="toolbar">
+  <%- include('partials/search', { placeholder: 'Nom, téléphone, e-mail, analyses…', keep: { status } }) %>
+</div>
+
+<% if (!reservations.length) { %>
+  <div class="card">
+    <% if (q || status) { %>
+      <%- include('partials/empty-state', { icon: 'bx-search', title: 'Aucune réservation trouvée', text: 'Aucune demande ne correspond à ces critères.', action: { href: '/reservations', label: 'Voir toutes les réservations' } }) %>
+    <% } else { %>
+      <%- include('partials/empty-state', { icon: 'bx-calendar', title: 'Aucune réservation', text: 'Les demandes de rendez-vous envoyées depuis le site public apparaîtront ici.' }) %>
+    <% } %>
+  </div>
+<% } else { %>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th scope="col">Demandeur</th><th scope="col" class="col-wide">Prélèvement</th><th scope="col" class="col-wide">Analyses</th><th scope="col">Reçue le</th><th scope="col">Statut</th><th scope="col" class="col-actions"><span class="sr-only">Actions</span></th></tr>
+      </thead>
+      <tbody>
+        <% for (const r of reservations) { %>
+          <tr class="<%= r.status === 'nouvelle' ? 'is-unread' : '' %>">
+            <td class="cell-main">
+              <span class="person__name"><%= r.name %></span>
+              <span class="cell-sub"><a href="tel:<%= r.phone %>"><%= formatPhone(r.phone) %></a></span>
+              <% if (r.email) { %><span class="cell-sub"><a href="mailto:<%= r.email %>"><%= r.email %></a></span><% } %>
+            </td>
+            <td data-label="Prélèvement">
+              <span class="nowrap"><i class="bx <%= r.lieu === 'domicile' ? 'bx-home-heart' : 'bx-building-house' %>" aria-hidden="true"></i> <%= LABELS.lieu[r.lieu] || '—' %></span>
+              <span class="cell-sub"><%= r.date ? 'Le ' + formatDay(r.date) : 'Date libre' %><%= r.creneau ? ' · ' + LABELS.creneau[r.creneau].toLowerCase() : '' %></span>
+              <% if (r.lieu === 'domicile' && r.adresse) { %><span class="cell-sub"><%= r.adresse %></span><% } %>
+            </td>
+            <td data-label="Analyses"><% if (r.analyses) { %><span class="pre-line small"><%= r.analyses %></span><% } else { %><span class="muted">Non précisées</span><% } %></td>
+            <td data-label="Reçue le" class="nowrap"><%= formatDateTime(r.createdAt) || '—' %></td>
+            <td data-label="Statut">
+              <span class="badge badge--<%= LABELS.tone[r.status] || 'neutral' %>"><%= LABELS.reservationStatus[r.status] || r.status %></span>
+              <% if (r.handledBy && r.handledBy.username) { %><span class="cell-sub">par <%= r.handledBy.username %></span><% } %>
+            </td>
+            <td class="col-actions">
+              <div class="actions">
+                <% (NEXT[r.status] || []).forEach((step, i) => { %>
+                  <form action="/reservations/<%= r._id %>/status?_method=PATCH" method="POST"<% if (step.to === 'annulée') { %> data-confirm="Annuler la réservation de <%= r.name %> ?" data-confirm-action="Annuler la réservation"<% } %>>
+                    <input type="hidden" name="status" value="<%= step.to %>">
+                    <% if (i === 0) { %>
+                      <button type="submit" class="btn btn--sm <%= step.cls %>"><i class="bx <%= step.icon %>" aria-hidden="true"></i><%= step.label %><span class="sr-only"> : <%= r.name %></span></button>
+                    <% } else { %>
+                      <button type="submit" class="btn-icon" aria-label="<%= step.label %> : <%= r.name %>" title="<%= step.label %>"><i class="bx <%= step.icon %>" aria-hidden="true"></i></button>
+                    <% } %>
+                  </form>
+                <% }) %>
+                <form action="/reservations/<%= r._id %>?_method=DELETE" method="POST" data-confirm="Supprimer définitivement la réservation de <%= r.name %> ?" data-confirm-action="Supprimer">
+                  <button type="submit" class="btn-icon btn-icon--danger" aria-label="Supprimer la réservation de <%= r.name %>" title="Supprimer"><i class="bx bx-trash" aria-hidden="true"></i></button>
                 </form>
-        
-            </div>
-        
-            <%}%>
-    </div>
-   </div>
-    
-</body>
-</html>
+              </div>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+  <%- include('partials/pagination') %>
+<% } %>

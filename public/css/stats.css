@@ -1,118 +1,32 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600;700&display=swap');
-body{
-  font-family: 'Poppins' Arial, Helvetica, sans-serif;
+/* Statistics page (views/stats.ejs, js/stats-charts.js). */
+
+.chart { position: relative; margin: 0; min-height: 260px; }
+.chart svg { width: 100%; height: auto; overflow: visible; }
+.chart text { font-family: var(--font); font-size: 12px; fill: var(--text-2); }
+.chart .axis path, .chart .axis line { stroke: var(--border-strong); }
+.chart .axis text { fill: var(--muted); }
+.chart .grid line { stroke: var(--border); stroke-dasharray: 3 3; }
+.chart .grid path { display: none; }
+.chart .axis-title { font-size: 12px; font-weight: 500; fill: var(--text-2); }
+.chart .value-label { font-size: 11px; font-weight: 500; fill: var(--text-2); }
+.chart .age-label { font-size: 12px; font-weight: 500; fill: var(--text); }
+.chart__status { display: grid; place-items: center; min-height: 260px; color: var(--muted); }
+.chart__status--error { color: var(--danger); }
+
+.chart-legend { display: flex; flex-wrap: wrap; gap: 16px; margin: 0 0 12px; padding: 0; list-style: none; font-size: .85rem; color: var(--text-2); }
+.chart-legend li { display: inline-flex; align-items: center; gap: 8px; }
+.chart-legend__swatch { width: 12px; height: 12px; border-radius: 3px; }
+.chart-legend__swatch--line { height: 3px; border-radius: 2px; }
+
+.chart-tooltip {
+    position: absolute; z-index: 5; pointer-events: none;
+    padding: 6px 10px; border-radius: 8px;
+    background: var(--text); color: #fff; font-size: .8rem; line-height: 1.4; white-space: nowrap;
+    box-shadow: var(--shadow);
+    transform: translate(-50%, calc(-100% - 10px));
 }
-#selectButton {
 
-    background-color: #F7EBED;
-    }
-    
-    svg {
-        height: 35%;
-        width: 35%;
-    
-        background-color: #F7EBED;
-    }
-
-    text {
-        font-family: 'Poppins';
-        font-size: 10px;
-        fill: black;
-      }
-      .grid path {
-        stroke-width: 0;
-        stroke: black;
-      }
-      .grid .tick line {
-        stroke: black;
-        stroke-width: 0.3px;
-        stroke-opacity: 0.3;
-      }
-      text.chart-title {
-        font-size: 14px;
-        font-weight: bold;
-        fill:#222222;
-        font-family: 'Poppins';
-      }
-      text.chart-label {
-        font-size: 10px;
-        font-weight: 400;
-        fill: black;
-        font-family: 'Poppins';
-      }
-      .tooltip {
-        background-color: #ffffff;
-        font-family: 'Poppins';
-        font-size: 11px;
-        padding: 4px;
-        color: black;
-        border: none;
-        box-shadow: 0px 0px 3px 0px #E6E6E6;
-      }
-      .legend{
-        font-size: 10px;
-        font-family: 'Poppins';
-      }
-     .section-states{
-      position: relative;
-    display: flex;
-    min-height: 100vh;
-    top: 0;
-    left: 78px;
-    width: calc(100% - 78px);
-    transition: all 0.5s ease;
-    z-index: 2;
-    flex-direction: column;
-    box-sizing: border-box;
-    
-  
-    
-     }
-     .type-state{
-      margin-top: 50px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-     }
-    #my_data{
-      margin-top: 30px;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      justify-content: center;
-    }
-    form button{
-      border: none;
-      color: white;
-      background-color: #740606;
-      border-radius: 5px;
-      padding: 4px 8px;
-      font-size: 12px;
-      font-family: 'Poppins';
-    }
-     input[type="file"]::-webkit-file-upload-button{
-      visibility: hidden;
-    }
-   input[type="file"]::before{
-      content: 'Choisir fichier ';
-    display: inline-block;
-    background: none;
-    border: none;
-    border-radius: 3px;
-    padding: 5px 8px;
-    outline: none;
-    white-space: nowrap;
-  
-    cursor: pointer;
-    text-shadow: 1px 1px #fff;
-   
-    font-size: 14px;
-    font-family: 'Poppins';
-    color: #ccc;
-    }
-    .chouse-stat{
-      color: #740606;
-      text-transform: capitalize;
-      font-weight: 600px;
-    }
+.chart-data { margin-top: 16px; }
+.chart-data summary { cursor: pointer; color: var(--brand); font-weight: 500; font-size: .9rem; }
+.chart-data__table { margin-top: 12px; max-height: 320px; overflow: auto; }
+.chart-data__table .table td, .chart-data__table .table th { padding: 8px 14px; }

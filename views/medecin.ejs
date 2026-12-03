@@ -1,48 +1,51 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/css/medecin.css" />
-    
-    <title>Document</title>
-</head>
-<body>
-    <%- include('partials/nav.ejs') %>
-<div class="medecin-section">
-    <div class="medecin-con-info">
-        <img alt="" src="<%=medecin.photo%>"/>
-        <div class="con-info-container">
-            <h3><%= medecin.username %></h3>
-        <h3><%= medecin.email%></h3>
-        </div>
-    </div>
-<h2>les patients asocie</h2>
-    <div class="patient-of-medecin-con">
-        <% for (let patient of medecin.patients){ %>
-            <article>    
+<% layout('layouts/app') -%>
+<% block('title', medecin.username) -%>
+<%# Locals: medecin, patients (their patients, sorted by username) %>
+<header class="page-header">
+  <div class="page-header__text">
+    <a class="back-link" href="/medecins"><i class="bx bx-chevron-left" aria-hidden="true"></i>Médecins</a>
+    <h1><%= medecin.username %></h1>
+    <p>Médecin partenaire<%= medecin.createdAt ? ' · depuis le ' + formatDay(medecin.createdAt) : '' %></p>
+  </div>
+</header>
 
-                
-                  <div> 
-                    <img alt="" src="<%=patient.photo%>">
-                  <a href="/patients/<%=patient._id%>"> <%=patient.username%></a>
+<div class="grid grid--aside-main">
+  <section class="card card__body profile-card">
+    <%- include('partials/avatar', { person: medecin, size: 'xl' }) %>
+    <h2><%= medecin.username %></h2>
+    <span class="badge badge--role-Medecin">Médecin</span>
+    <dl class="detail-list">
+      <div><i class="bx bx-envelope" aria-hidden="true"></i><div><dt>E-mail</dt><dd><a href="mailto:<%= medecin.email %>"><%= medecin.email %></a></dd></div></div>
+      <div><i class="bx bx-phone" aria-hidden="true"></i><div><dt>Téléphone</dt><dd><% if (medecin.phone) { %><a href="tel:<%= medecin.phone %>"><%= formatPhone(medecin.phone) %></a><% } else { %>Non renseigné<% } %></dd></div></div>
+    </dl>
+  </section>
+
+  <section class="card">
+    <div class="card__header">
+      <div><h2>Patients associés</h2><p><%= patients.length %> patient<%= patients.length > 1 ? 's' : '' %> suivi<%= patients.length > 1 ? 's' : '' %>.</p></div>
+    </div>
+    <% if (!patients.length) { %>
+      <%- include('partials/empty-state', { icon: 'bx-group', title: 'Aucun patient associé', text: 'Associez un patient à ce médecin lors de la création de son compte.' }) %>
+    <% } else { %>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th scope="col">Patient</th><th scope="col">Téléphone</th><th scope="col" class="col-actions"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody>
+            <% for (const p of patients) { %>
+              <tr>
+                <td class="cell-main">
+                  <div class="person">
+                    <%- include('partials/avatar', { person: p, size: 'sm' }) %>
+                    <div class="person__text"><a class="person__name" href="/patients/<%= p._id %>"><%= p.username %></a><span class="cell-sub"><%= p.email %></span></div>
                   </div>
-                   <span><%=patient.email%></span>
-                   <span><%=patient.phone%></span>
-                   
-                   
-                
-    
-                </article>
-        
-        
+                </td>
+                <td data-label="Téléphone" class="nowrap"><%= p.phone ? formatPhone(p.phone) : '—' %></td>
+                <td class="col-actions"><a class="btn btn--ghost btn--sm" href="/patients/<%= p._id %>">Ouvrir</a></td>
+              </tr>
             <% } %>
-    </div>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
 </div>
-   
-
-
-    
-</body>
-</html>

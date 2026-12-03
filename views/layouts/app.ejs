@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<%# Main layout: sidebar + content. Each view calls layout('layouts/app') and sets
+    block('title'); extra stylesheets/scripts go in block('css') / block('scripts'). %>
+<% const pageTitle = block('title').toString(); %>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#740606">
+  <meta name="robots" content="noindex, nofollow">
+  <title><%= pageTitle ? pageTitle + ' – SinaLab' : 'SinaLab – Laboratoire d’analyses médicales' %></title>
+  <link rel="icon" href="/logono.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <%- block('css') %>
+  <%# Applies the saved sidebar state before the first paint (tiny, blocking on purpose). %>
+  <script src="/js/nav-state.js"></script>
+  <script src="/js/nav.js" defer></script>
+  <script src="/js/ui.js" defer></script>
+  <script src="/js/confirm.js" defer></script>
+  <%- block('scripts') %>
+</head>
+<body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <%- include('../partials/nav') %>
+  <main id="main" class="page" tabindex="-1">
+    <div class="page__inner">
+      <%- include('../partials/flash') %>
+      <%- body %>
+    </div>
+  </main>
+</body>
+</html>

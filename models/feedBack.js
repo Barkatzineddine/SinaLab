@@ -1,23 +1,13 @@
-const { string } = require("joi");
-const mongoose = require("mongoose");
-const Schema = mongoose.Schema;
+const mongoose = require('mongoose');
 
-const feedBackScheme = new Schema({
-    
-    name:{
-        type:String,
-        default:"unknown"
-    },
-    email:{
-        type:String,
-        required:true
-        
-    },
-    message:{
-        type:String,
-        default:"unknown"
-    }
-  
-})
+// Message sent from the contact form of the public site.
+const feedBackSchema = new mongoose.Schema({
+    name: { type: String, required: true, trim: true, maxlength: 100 },
+    email: { type: String, required: true, trim: true, lowercase: true, maxlength: 254 },
+    message: { type: String, required: true, trim: true, maxlength: 2000 },
+    read: { type: Boolean, default: false, index: true },
+}, { timestamps: true });
 
-module.exports = mongoose.model("FeedBack",feedBackScheme);
+feedBackSchema.index({ createdAt: -1 });
+
+module.exports = mongoose.model('FeedBack', feedBackSchema);

@@ -1,70 +1,61 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link
-      href="https://unpkg.com/boxicons@2.0.7/css/boxicons.min.css"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="/css/patientlist.css" />
-    <link rel="stylesheet" href="/css/gerantpalist.css" />
-    <script src="/js/gerantpalist.js"></script>
-    <title>Document</title>
-  </head>
-  <body>
-    <%- include('partials/nav.ejs') %>
-    <section class="gearntpalist-section">
-      <div class="partientlist-section-part1">
-        <div>
-          <h2>Bienvenue , Nom du patient!</h2>
-          <p>
-            Une autre phrase pour souhaiter la bienvenue ou je ne sais quoi mais
-            c’est une phrase
-          </p>
-        </div>
-        
-      </div>
-      <div class="gerantpatlist-section-part2">
-        <div>
-          <button class="listpa">Gérer les comptes Medecins </button>
-          
-          
-        </div>
-        <div><input placeholder="search" type="text" onkeyup="search()" class="search-pa-doc"></div>
-      </div>
-      <div class="gerantpatlist-section-part3">
-        <% for (let med of medecins){ %>     
-           
-            <article class="patient">    
+<% layout('layouts/app') -%>
+<% block('title', 'Médecins') -%>
+<%# Locals: medecins, pagination, q, patientCounts ({ medecinId: number of patients }) %>
+<header class="page-header">
+  <div class="page-header__text">
+    <h1>Médecins</h1>
+    <p><%= pagination.total %> médecin<%= pagination.total > 1 ? 's' : '' %><%= q ? ' trouvé' + (pagination.total > 1 ? 's' : '') + ' pour « ' + q + ' »' : ' partenaire' + (pagination.total > 1 ? 's' : '') %></p>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn--primary" href="/register"><i class="bx bx-user-plus" aria-hidden="true"></i>Ajouter un médecin</a>
+  </div>
+</header>
 
-            <div class="left-side-article">
-              <div> 
-                <img alt="" src="<%=med.photo%>" class="left-side-article-img">
-              <a href="/medecins/<%=med._id%>"> <h3><%=med.username%></h3></a>
+<div class="toolbar">
+  <%- include('partials/search', { placeholder: 'Nom, e-mail ou téléphone…' }) %>
+</div>
+
+<% if (!medecins.length) { %>
+  <div class="card">
+    <% if (q) { %>
+      <%- include('partials/empty-state', { icon: 'bx-search', title: 'Aucun médecin trouvé', text: 'Aucun médecin ne correspond à « ' + q + ' ».' }) %>
+    <% } else { %>
+      <%- include('partials/empty-state', { icon: 'bx-plus-medical', title: 'Aucun médecin', text: 'Ajoutez les médecins partenaires pour qu’ils suivent les résultats de leurs patients.', action: { href: '/register', label: 'Ajouter un médecin', icon: 'bx-user-plus' } }) %>
+    <% } %>
+  </div>
+<% } else { %>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th scope="col">Médecin</th><th scope="col">Téléphone</th><th scope="col">Patients</th><th scope="col">Depuis le</th><th scope="col" class="col-actions"><span class="sr-only">Actions</span></th></tr>
+      </thead>
+      <tbody>
+        <% for (const med of medecins) { const n = patientCounts[String(med._id)] || 0; %>
+          <tr>
+            <td class="cell-main">
+              <div class="person">
+                <%- include('partials/avatar', { person: med }) %>
+                <div class="person__text">
+                  <a class="person__name" href="/medecins/<%= med._id %>"><%= med.username %></a>
+                  <span class="cell-sub"><a href="mailto:<%= med.email %>"><%= med.email %></a></span>
+                </div>
               </div>
-               <span><%=med.email%></span>
-            </div>
-               <form action="/medecins/<%=med._id%>?_method=DELETE" method="POST">
-                <button><img alt="" src="icons8trash.svg"></button>
-               </form>
-               
-               <hr>
-            
-
-            </article>
-        
-        
-            <% } %>
-      </div>
-    </section>
-
-
-   
-    
-  </body>
-</html>
-
-
-
+            </td>
+            <td data-label="Téléphone" class="nowrap"><% if (med.phone) { %><a href="tel:<%= med.phone %>"><%= formatPhone(med.phone) %></a><% } else { %><span class="muted">—</span><% } %></td>
+            <td data-label="Patients"><span class="badge badge--plain <%= n ? 'badge--brand' : 'badge--neutral' %>"><%= n %> patient<%= n > 1 ? 's' : '' %></span></td>
+            <td data-label="Depuis le" class="nowrap"><%= formatShortDay(med.createdAt) || '—' %></td>
+            <td class="col-actions">
+              <div class="actions">
+                <a class="btn btn--ghost btn--sm" href="/medecins/<%= med._id %>">Ouvrir</a>
+                <form action="/medecins/<%= med._id %>?_method=DELETE" method="POST" data-confirm="Supprimer le compte de <%= med.username %> ? Ses patients sont conservés mais ne lui seront plus associés." data-confirm-action="Supprimer">
+                  <button type="submit" class="btn-icon btn-icon--danger" aria-label="Supprimer <%= med.username %>" title="Supprimer le médecin"><i class="bx bx-trash" aria-hidden="true"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+  <%- include('partials/pagination') %>
+<% } %>

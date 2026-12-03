@@ -1,0 +1,24 @@
+<%# Fields shared by the create and edit forms. Locals: pub (existing publication, or null). %>
+<% const p = typeof pub !== 'undefined' && pub ? pub : {}; %>
+<div class="field">
+  <label for="pub-title">Titre</label>
+  <input id="pub-title" name="title" type="text" required minlength="3" maxlength="200" value="<%= p.title || '' %>" placeholder="Bilan de santé : quand le faire ?">
+</div>
+<div class="field">
+  <label for="pub-description">Résumé <span class="optional">(facultatif)</span></label>
+  <textarea id="pub-description" name="description" maxlength="500" rows="2" class="textarea--short" aria-describedby="pub-description-hint"><%= p.description || '' %></textarea>
+  <span class="hint" id="pub-description-hint">Affiché sur les cartes du site public, 500 caractères maximum.</span>
+</div>
+<div class="field">
+  <label for="pub-content">Contenu</label>
+  <textarea id="pub-content" name="content" required minlength="10" maxlength="20000" rows="9" aria-describedby="pub-content-hint"><%= p.content || '' %></textarea>
+  <span class="hint" id="pub-content-hint">Laissez une ligne vide entre deux paragraphes.</span>
+</div>
+<div class="field">
+  <label for="pub-img"><%= p.img ? 'Remplacer l’image' : 'Image de couverture' %> <span class="optional">(facultatif)</span></label>
+  <% if (p.img) { %>
+    <div class="current-image"><img src="/<%= p.img %>" alt="" loading="lazy"><span class="hint">Image actuelle. Choisissez un fichier pour la remplacer.</span></div>
+  <% } %>
+  <input id="pub-img" name="img" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" aria-describedby="pub-img-hint">
+  <span class="hint" id="pub-img-hint">JPG, PNG ou WebP, 10 Mo maximum. Format paysage conseillé (16:9).</span>
+</div>

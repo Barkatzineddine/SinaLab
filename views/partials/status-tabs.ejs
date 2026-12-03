@@ -1,0 +1,19 @@
+<%# Status filter as links (GET, works without JavaScript). Locals: statuses, status (current),
+    labels ({ value: label }), counts ({ value: n }, optional), allLabel, keepQ (search text kept). %>
+<%
+  const tabCounts = typeof counts !== 'undefined' && counts ? counts : null;
+  const tabHref = (value) => {
+    const params = new URLSearchParams();
+    if (value) params.set('status', value);
+    if (typeof q !== 'undefined' && q) params.set('q', q);
+    const qs = params.toString();
+    return currentPath + (qs ? '?' + qs : '');
+  };
+  const totalCount = tabCounts ? Object.values(tabCounts).reduce((n, v) => n + v, 0) : null;
+%>
+<nav class="tabs" aria-label="Filtrer par statut">
+  <a class="tab" href="<%= tabHref('') %>"<% if (!status) { %> aria-current="page"<% } %>><%= typeof allLabel !== 'undefined' ? allLabel : 'Tous' %><% if (totalCount !== null) { %><span class="tab__count"><%= totalCount %></span><% } %></a>
+  <% for (const s of statuses) { %>
+    <a class="tab" href="<%= tabHref(s) %>"<% if (status === s) { %> aria-current="page"<% } %>><%= labels[s] || s %><% if (tabCounts) { %><span class="tab__count"><%= tabCounts[s] || 0 %></span><% } %></a>
+  <% } %>
+</nav>

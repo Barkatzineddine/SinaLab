@@ -1,0 +1,20 @@
+<% layout('layouts/app') -%>
+<% block('title', 'Modifier une publication') -%>
+<%# Locals: publication %>
+<header class="page-header">
+  <div class="page-header__text">
+    <a class="back-link" href="/Publication"><i class="bx bx-chevron-left" aria-hidden="true"></i>Publications</a>
+    <h1>Modifier la publication</h1>
+    <p>Publiée le <%= formatDay(publication.createdAt) %><% if (publication.updatedAt) { %>, dernière modification le <%= formatDateTime(publication.updatedAt) %><% } %>.</p>
+  </div>
+</header>
+
+<section class="card form-card">
+  <form action="/publications/<%= publication._id %>?_method=PUT" method="POST" enctype="multipart/form-data" class="card__body form">
+    <%- include('partials/publication-fields', { pub: publication }) %>
+    <div class="form-actions">
+      <button type="submit" class="btn btn--primary"><i class="bx bx-save" aria-hidden="true"></i>Enregistrer les modifications</button>
+      <a class="btn btn--link" href="/Publication">Annuler</a>
+    </div>
+  </form>
+</section>

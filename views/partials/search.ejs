@@ -1,0 +1,16 @@
+<%# GET search form (works without JavaScript). Locals: q, placeholder; optional `keep`
+    = { name: value } hidden fields kept while searching (e.g. the status filter). %>
+<form method="GET" action="<%= currentPath %>" class="search-form" role="search">
+  <% for (const [k, v] of Object.entries(typeof keep !== 'undefined' && keep ? keep : {})) { if (v) { %>
+    <input type="hidden" name="<%= k %>" value="<%= v %>">
+  <% } } %>
+  <div class="search-form__field field">
+    <label for="q" class="sr-only">Rechercher</label>
+    <i class="bx bx-search" aria-hidden="true"></i>
+    <input id="q" type="search" name="q" value="<%= typeof q !== 'undefined' ? q : '' %>" placeholder="<%= typeof placeholder !== 'undefined' ? placeholder : 'Rechercher…' %>" maxlength="50" autocomplete="off">
+  </div>
+  <button type="submit" class="btn btn--secondary">Rechercher</button>
+  <% if (typeof q !== 'undefined' && q) { %>
+    <a class="btn btn--sm btn--link" href="<%= currentPath %><%= typeof keep !== 'undefined' && keep && Object.values(keep).some(Boolean) ? '?' + new URLSearchParams(Object.entries(keep).filter(([, v]) => v)).toString() : '' %>">Effacer</a>
+  <% } %>
+</form>

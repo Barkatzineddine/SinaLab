@@ -1,59 +1,84 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="/css/patient.css" />
-    <link rel="stylesheet" href="/css/medecin.css" />
-    <title>Document</title>
-  </head>
-  <body>
-    <%- include('partials/nav.ejs') %>
+<% layout('layouts/app') -%>
+<% const isAdmin = user.type === 'Admin'; -%>
+<% block('title', patient.username) -%>
+<%# Locals: patient (medecins populated with username, email, phone, photo), results %>
+<header class="page-header">
+  <div class="page-header__text">
+    <a class="back-link" href="/patients"><i class="bx bx-chevron-left" aria-hidden="true"></i><%= isAdmin ? 'Patients' : 'Mes patients' %></a>
+    <h1><%= patient.username %></h1>
+    <p>Dossier patient<%= patient.createdAt ? ' · inscrit le ' + formatDay(patient.createdAt) : '' %></p>
+  </div>
+  <% if (isAdmin) { %>
+    <div class="page-header__actions">
+      <a class="btn btn--primary" href="/send-result?patient=<%= encodeURIComponent(patient.username) %>"><i class="bx bx-upload" aria-hidden="true"></i>Envoyer un résultat</a>
+    </div>
+  <% } %>
+</header>
 
-    <div class="patiet-list-con-section">
-      <div class="medecin-con-info">
-        <img alt="" src="<%=patient.photo%>" />
-        <div class="con-info-container">
-          <h3><%= patient.username %></h3>
-          <h3><%= patient.email%></h3>
-        </div>
-      </div>
-      <% if(user.type==="Admin"){ %>
-      <h2>medecins associee</h2>
-      <div class="patient-of-medecin-con">
-        <% for (let medecin of patient.medecins){ %>
-            <article>
-                <div>
-                  <img alt="" src="<%=medecin.photo%>" />
-                  <a href="/medecins/<%=medecin._id%>"> <%=medecin.username%></a>
+<div class="grid grid--aside-main">
+  <aside class="stack">
+    <section class="card card__body profile-card">
+      <%- include('partials/avatar', { person: patient, size: 'xl' }) %>
+      <h2><%= patient.username %></h2>
+      <span class="badge badge--role-Patient">Patient</span>
+      <dl class="detail-list">
+        <div><i class="bx bx-envelope" aria-hidden="true"></i><div><dt>E-mail</dt><dd><a href="mailto:<%= patient.email %>"><%= patient.email %></a></dd></div></div>
+        <div><i class="bx bx-phone" aria-hidden="true"></i><div><dt>Téléphone</dt><dd><% if (patient.phone) { %><a href="tel:<%= patient.phone %>"><%= formatPhone(patient.phone) %></a><% } else { %>Non renseigné<% } %></dd></div></div>
+      </dl>
+    </section>
+    <section class="card">
+      <div class="card__header"><h2>Médecins associés</h2><span class="count-badge"><%= patient.medecins.length %></span></div>
+      <% if (!patient.medecins.length) { %>
+        <div class="card__body"><p class="muted small">Aucun médecin n’est associé à ce patient.</p></div>
+      <% } else { %>
+        <ul class="list">
+          <% for (const m of patient.medecins) { %>
+            <li class="list__item">
+              <div class="person">
+                <%- include('partials/avatar', { person: m, size: 'sm' }) %>
+                <div class="person__text">
+                  <% if (isAdmin) { %><a class="person__name" href="/medecins/<%= m._id %>"><%= m.username %></a><% } else { %><span class="person__name"><%= m.username %></span><% } %>
+                  <span class="cell-sub"><%= m.email %></span>
                 </div>
-                <span><%=medecin.email%></span>
-                <span><%=medecin.phone%></span>
-            </article>
-        
-    
+              </div>
+            </li>
           <% } %>
-      </div> <% } %>
+        </ul>
+      <% } %>
+    </section>
+  </aside>
 
-      <h2>Results</h2>
-    <div class="section-con-result">
-      <% for (let result of patient.results){ %>
-        <div class="article-con-result">
-          <a href="/results/<%=result._id%>"> <%=result.name%> </a>
-         <div>
-          <form action="/results/<%=result._id%>" method="POST">
-              <button><img alt="" src="/icons8-download.png"></button>
-            </form>
-    
-            <form action="/results/<%=result._id%>?_method=DELETE" method="POST">
-              <button><img alt="" src="/icons8trash.svg"></button>
-            </form>
-         </div>
-        </div>
-  
-        <% } %>
+  <section class="card">
+    <div class="card__header">
+      <div><h2>Résultats d’analyses</h2><p><%= results.length %> résultat<%= results.length > 1 ? 's' : '' %>, du plus récent au plus ancien.</p></div>
     </div>
-    </div>
-  </body>
-</html>
+    <% if (!results.length) { %>
+      <%- include('partials/empty-state', { icon: 'bx-file', title: 'Aucun résultat pour ce patient', text: isAdmin ? 'Les résultats que vous lui enverrez apparaîtront ici.' : 'Les résultats envoyés par le laboratoire apparaîtront ici.' }) %>
+    <% } else { %>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th scope="col">Analyse</th><th scope="col">Mis en ligne le</th><th scope="col" class="col-actions"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody>
+            <% for (const result of results) { %>
+              <tr>
+                <td class="cell-main"><div class="person"><span class="file-icon" aria-hidden="true"><i class="bx bx-file"></i></span><span class="person__name"><%= result.name %></span></div></td>
+                <td data-label="Mis en ligne le" class="nowrap"><%= formatDateTime(result.createdAt) || '—' %></td>
+                <td class="col-actions">
+                  <div class="actions">
+                    <a class="btn-icon btn-icon--brand" href="/results/<%= result._id %>" target="_blank" rel="noopener" aria-label="Voir <%= result.name %>" title="Voir"><i class="bx bx-show" aria-hidden="true"></i></a>
+                    <a class="btn-icon" href="/results/<%= result._id %>/download" aria-label="Télécharger <%= result.name %>" title="Télécharger"><i class="bx bx-download" aria-hidden="true"></i></a>
+                    <% if (isAdmin) { %>
+                      <form action="/results/<%= result._id %>?_method=DELETE" method="POST" data-confirm="Supprimer le résultat « <%= result.name %> » ? Le fichier sera effacé définitivement." data-confirm-action="Supprimer">
+                        <button type="submit" class="btn-icon btn-icon--danger" aria-label="Supprimer <%= result.name %>" title="Supprimer"><i class="bx bx-trash" aria-hidden="true"></i></button>
+                      </form>
+                    <% } %>
+                  </div>
+                </td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+</div>

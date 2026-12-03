@@ -1,60 +1,46 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link
-      href="https://unpkg.com/boxicons@2.0.7/css/boxicons.min.css"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="/css/patientlist.css" />
-    <link rel="stylesheet" href="/css/chat.css" />
-    <title>SinaLab</title>
-  </head>
-  <body>
-    <%- include('partials/nav.ejs') %>
-    <section class="partientlist-section">
-      <div id="container">
-         
-        <main>
-         <header><div><img alt="" src="<%=to.photo%>"><h2><%=to.username%></h2></div></header>
-          <ul id="chat">
-            <% for (let msg of messages){ %>
-            <li
-              class="<%if(me.username===msg.owner.username){%>me<%}else{%>you<%}%>"
-            >
-              <div class="entete">
-                <span class="status green"></span>
-                <h2><%=msg.owner.username%></h2>
-                <h3>
-                  <%=months[msg.date.getMonth()]%> <%=msg.date.getDate()%>
-                  <%=msg.date.getHours()%>:<%=msg.date.getMinutes()%>
-                </h3>
-              </div>
-              <div class="triangle"></div>
-              <div class="message"><%=msg.content%></div>
-            </li>
+<% layout('layouts/app') -%>
+<% block('title', 'Conversation avec ' + to.username) -%>
+<% block('css', '<link rel="stylesheet" href="/css/chat.css">') -%>
+<% block('scripts', '<script src="/js/chat.js" defer></script>') -%>
+<%# Locals: me (signed-in user), to (other user: username, type, photo), messages (oldest first,
+    owner populated, may be null if the sender was deleted), id1, id2 %>
+<section class="chat card" aria-labelledby="chat-title">
+  <header class="chat__header">
+    <a class="btn-icon" href="/chatList" aria-label="Retour aux conversations" title="Retour aux conversations"><i class="bx bx-arrow-back" aria-hidden="true"></i></a>
+    <%- include('partials/avatar', { person: to }) %>
+    <div class="person__text">
+      <h1 id="chat-title" class="chat__title"><%= to.username %></h1>
+      <span class="cell-sub"><%= LABELS.role[to.type] || to.type %></span>
+    </div>
+  </header>
 
-            <% } %>
-          </ul>
-
-          <form action="/chatList/<%=id1%>/<%=id2%>" method="Post">
-            <footer>
-              <textarea
-                placeholder="Type your message"
-                name="message"
-              ></textarea>
-              <span>
-                <button type="submit" class="submit-button-message">
-                  <img alt="" src="/send.svg" />
-                </button>
-              </span>
-            </footer>
-          </form>
-        </main>
+  <div class="chat__messages" id="chat" tabindex="0" role="log" aria-label="Messages de la conversation" aria-live="polite">
+    <% if (!messages.length) { %>
+      <div class="chat__empty">
+        <span class="empty-state__icon" aria-hidden="true"><i class="bx bx-chat"></i></span>
+        <p>Aucun message pour le moment. Écrivez le premier !</p>
       </div>
-    </section>
-    <script src="/js/chat.js"></script>
-  </body>
-</html>
+    <% } %>
+    <% let lastDay = ''; %>
+    <% for (const msg of messages) {
+         const mine = msg.owner && String(msg.owner._id) === String(me._id);
+         const day = formatDay(msg.createdAt);
+    %>
+      <% if (day && day !== lastDay) { lastDay = day; %>
+        <p class="chat__day"><span><%= day %></span></p>
+      <% } %>
+      <article class="bubble <%= mine ? 'bubble--me' : 'bubble--them' %>">
+        <% if (!mine) { %><p class="sr-only"><%= msg.owner ? msg.owner.username : 'Utilisateur supprimé' %> :</p><% } else { %><p class="sr-only">Vous :</p><% } %>
+        <p class="bubble__text"><%= msg.content %></p>
+        <time class="bubble__time" datetime="<%= msg.createdAt ? new Date(msg.createdAt).toISOString() : '' %>"><%= formatTime(msg.createdAt) %></time>
+      </article>
+    <% } %>
+  </div>
+
+  <form class="chat__form" action="/chatList/<%= id1 %>/<%= id2 %>" method="POST">
+    <label for="message" class="sr-only">Votre message</label>
+    <textarea id="message" name="message" rows="1" required maxlength="2000" placeholder="Écrire un message…" aria-describedby="chat-hint"></textarea>
+    <button type="submit" class="btn btn--primary chat__send" aria-label="Envoyer le message" title="Envoyer"><i class="bx bx-send" aria-hidden="true"></i><span class="chat__send-label">Envoyer</span></button>
+    <p class="hint chat__hint" id="chat-hint">Entrée pour envoyer, Maj + Entrée pour aller à la ligne.</p>
+  </form>
+</section>
